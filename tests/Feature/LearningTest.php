@@ -274,6 +274,16 @@ class LearningTest extends TestCase
         $user = $this->teacherUser();
         $teacher = Teacher::create(['user_id' => $user->id, 'name' => 'Budi Guru', 'gender' => 'L']);
         $student = $this->student($class);
+        // TeacherScope hanya menampilkan tugas pada pasangan kelas–mapel yang benar-benar diajar.
+        Schedule::create([
+            'academic_year_id' => $class->academic_year_id,
+            'class_id' => $class->id,
+            'subject_id' => $subject->id,
+            'teacher_id' => $teacher->id,
+            'day' => 'senin',
+            'start_time' => '07:30',
+            'end_time' => '09:00',
+        ]);
 
         $assignment = Assignment::create([
             'teacher_id' => $teacher->id,

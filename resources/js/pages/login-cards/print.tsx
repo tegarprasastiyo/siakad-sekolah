@@ -7,7 +7,6 @@ type Props = {
     cards: LoginCard[];
     filters: { search: string; role: string };
     school: LoginCardSchool;
-    password: string;
 };
 
 function Row({
@@ -39,7 +38,7 @@ function Row({
     );
 }
 
-export default function LoginCardsPrint({ cards, school, password }: Props) {
+export default function LoginCardsPrint({ cards, school }: Props) {
     useEffect(() => {
         const timeout = setTimeout(() => window.print(), 700);
 
@@ -141,7 +140,10 @@ export default function LoginCardsPrint({ cards, school, password }: Props) {
                                     />
                                     <Row
                                         label="Sandi"
-                                        value={password}
+                                        value={
+                                            card.password ??
+                                            '(sudah diganti pemilik)'
+                                        }
                                         mono
                                         strong
                                     />

@@ -3,19 +3,19 @@
 namespace Tests\Feature;
 
 use App\Models\Guardian;
-use App\Models\Role;
 use App\Models\Student;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\CreatesSuperuser;
 use Tests\TestCase;
 
 class StudentGuardianTest extends TestCase
 {
-    use RefreshDatabase;
+    use CreatesSuperuser, RefreshDatabase;
 
     private function admin(): User
     {
-        $role = Role::firstOrCreate(['name' => 'admin_sistem'], ['label' => 'Administrator Sistem']);
+        $role = $this->superuserRole();
         $user = User::factory()->create();
         $user->roles()->attach($role->id);
 

@@ -15,7 +15,7 @@ class DapodikAccountsCommand extends Command
         {--role= : Hanya proses peran tertentu (guru, tata_usaha, murid)}
         {--dry-run : Jalankan tanpa menyimpan perubahan}';
 
-    protected $description = 'Buatkan akun login untuk guru, tendik, dan murid (NIS/NIP@sekolah.id, sandi bawaan: '.LoginAccountProvisioner::DEFAULT_PASSWORD.')';
+    protected $description = 'Buatkan akun login untuk guru, tendik, dan murid (NIS/NIP@sekolah.id, sandi awal acak per akun — cetak lewat menu Kartu Login)';
 
     public function handle(LoginAccountProvisioner $provisioner): int
     {
@@ -66,7 +66,7 @@ class DapodikAccountsCommand extends Command
         );
 
         $this->line('Total akun di sistem: '.User::count());
-        $this->line('Sandi bawaan semua akun: '.LoginAccountProvisioner::DEFAULT_PASSWORD.' (surel langsung dianggap terverifikasi)');
+        $this->line('Setiap akun baru mendapat sandi awal acak; cetak lewat menu Kartu Login. Pemilik wajib menggantinya saat login pertama.');
 
         return self::SUCCESS;
     }

@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Models\Major;
 use App\Models\PmbApplication;
-use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
@@ -12,15 +11,16 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Inertia\Testing\AssertableInertia as Assert;
+use Tests\Concerns\CreatesSuperuser;
 use Tests\TestCase;
 
 class PmbTest extends TestCase
 {
-    use RefreshDatabase;
+    use CreatesSuperuser, RefreshDatabase;
 
     private function admin(): User
     {
-        $role = Role::firstOrCreate(['name' => 'admin_sistem'], ['label' => 'Administrator Sistem']);
+        $role = $this->superuserRole();
         $user = User::factory()->create();
         $user->roles()->attach($role->id);
 

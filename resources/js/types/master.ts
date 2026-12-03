@@ -59,6 +59,7 @@ export type Student = {
 export type Teacher = {
     id: number;
     nip: string | null;
+    nuptk?: string | null;
     name: string;
     gender: 'L' | 'P';
     birth_place: string | null;
@@ -151,7 +152,7 @@ export type LoginCard = {
     id: number;
     name: string;
     email: string;
-    password: string;
+    password: string | null;
     role: string;
     role_label: string;
     group: string;

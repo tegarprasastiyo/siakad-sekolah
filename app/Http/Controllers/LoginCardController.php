@@ -9,9 +9,11 @@ use App\Models\Staff;
 use App\Models\Student;
 use App\Models\Teacher;
 use App\Models\User;
-use App\Services\LoginAccountProvisioner;
+use App\Services\ActivityLogger;
+use App\Support\InitialPassword;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -50,7 +52,6 @@ class LoginCardController extends Controller
             'cards' => $users,
             'filters' => $filters,
             'roles' => $this->roleOptions($request->user()),
-            'password' => LoginAccountProvisioner::DEFAULT_PASSWORD,
         ]);
     }
 
@@ -62,8 +63,29 @@ class LoginCardController extends Controller
             'cards' => $this->cards($filters, $request->user()),
             'filters' => $filters,
             'school' => $this->school(),
-            'password' => LoginAccountProvisioner::DEFAULT_PASSWORD,
         ]);
+    }
+
+    /**
+     * Reset sandi satu akun ke sandi awal acak baru (AUTH-03).
+     * Operator tidak dapat me-reset akun pimpinan/admin; admin sistem hanya oleh admin sistem.
+     */
+    public function resetPassword(Request $request, User $user): RedirectResponse
+    {
+        $actor = $request->user();
+        abort_if($actor === null, 403);
+
+        $user->loadMissing('roles');
+        $protected = $user->hasAnyRole(self::PROTECTED_ROLES);
+
+        abort_if($protected && ! $actor->hasRole('admin_sistem'), 403);
+        abort_if($user->is($actor), 422, 'Gunakan menu Pengaturan > Keamanan untuk mengganti sandi sendiri.');
+
+        InitialPassword::assign($user);
+
+        ActivityLogger::log('update', "Me-reset sandi akun {$user->email}", $user, 'users');
+
+        return redirect()->back()->with('success', "Sandi {$user->name} di-reset. Cetak kartu login untuk sandi barunya.");
     }
 
     public function csv(Request $request): StreamedResponse
@@ -87,7 +109,7 @@ class LoginCardController extends Controller
                     $card['identifier'],
                     $card['class_name'],
                     $card['email'],
-                    $card['password'],
+                    $card['password'] ?? '(sudah diganti pemilik)',
                     $card['role_label'],
                 ]);
             }
@@ -174,7 +196,8 @@ class LoginCardController extends Controller
             'id' => $user->id,
             'name' => $user->name,
             'email' => $user->email,
-            'password' => LoginAccountProvisioner::DEFAULT_PASSWORD,
+            // Sandi awal hanya ada selama pemilik belum menggantinya (AUTH-02).
+            'password' => $user->must_change_password ? $user->initial_password : null,
             'role' => $roleName,
             'role_label' => is_string($label) ? $label : $fallback,
             'group' => $group['label'] ?? 'Lainnya',

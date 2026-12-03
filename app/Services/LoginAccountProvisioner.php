@@ -6,6 +6,7 @@ use App\Models\Staff;
 use App\Models\Student;
 use App\Models\Teacher;
 use App\Models\User;
+use App\Support\InitialPassword;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Hash;
@@ -13,13 +14,12 @@ use Illuminate\Support\Facades\Hash;
 /**
  * Buatkan akun login untuk guru, tendik, dan murid yang belum punya akun.
  *
- * Format surel: <NIS/NIP/NUPTK>@sekolah.id (fallback: nama),
- * sandi bawaan sama untuk semua akun, surel langsung dianggap terverifikasi.
+ * Format surel: <NIS/NIP/NUPTK>@sekolah.id (fallback: nama).
+ * Tiap akun mendapat sandi awal acak (dicetak di kartu login) dan wajib
+ * menggantinya saat login pertama; surel langsung dianggap terverifikasi.
  */
 class LoginAccountProvisioner
 {
-    public const DEFAULT_PASSWORD = 'password';
-
     public const DOMAIN = 'sekolah.id';
 
     /**
@@ -108,12 +108,14 @@ class LoginAccountProvisioner
             return $existing;
         }
 
+        $plain = InitialPassword::generate();
         $user = User::create([
             'name' => (string) $row->getAttribute('name'),
             'email' => $this->uniqueEmail($local),
-            'password' => Hash::make(self::DEFAULT_PASSWORD),
+            'password' => Hash::make($plain),
             'email_verified_at' => now(),
         ]);
+        $user->forceFill(['must_change_password' => true, 'initial_password' => $plain])->save();
         $user->assignRole($role);
         $result['accounts_created']++;
 

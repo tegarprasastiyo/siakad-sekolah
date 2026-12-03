@@ -49,7 +49,8 @@ class LoginAccountProvisionerTest extends TestCase
         $studentUser = User::where('email', '24.0813@sekolah.id')->firstOrFail();
         $this->assertTrue($studentUser->roles()->where('name', 'murid')->exists());
         $this->assertNotNull($studentUser->email_verified_at);
-        $this->assertTrue(Hash::check('password', $studentUser->password));
+        $this->assertTrue($studentUser->must_change_password);
+        $this->assertTrue(Hash::check((string) $studentUser->initial_password, $studentUser->password));
     }
 
     public function test_it_uses_slug_fallbacks_when_identifier_is_missing(): void

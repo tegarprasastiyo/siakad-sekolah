@@ -9,3 +9,7 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('school:send-assignment-reminders')->dailyAt('18:00')->withoutOverlapping();
+
+// SEC-06: cadangan database harian, berkas unggahan mingguan.
+Schedule::command('backup:run')->dailyAt('01:00')->withoutOverlapping();
+Schedule::command('backup:run --files')->weeklyOn(0, '02:00')->withoutOverlapping();

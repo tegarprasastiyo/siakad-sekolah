@@ -1,6 +1,6 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
-import { IdCard, Printer, Search } from 'lucide-react';
+import { IdCard, KeyRound, Printer, Search } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -10,6 +10,14 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import {
     Select,
@@ -18,6 +26,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { useCan } from '@/hooks/use-can';
 import { nextPageUrl, previousPageUrl } from '@/lib/pagination';
 import type { LoginCard, Paginated } from '@/types';
 
@@ -25,7 +34,6 @@ type Props = {
     cards: Paginated<LoginCard>;
     filters: { search: string; role: string };
     roles: { name: string; label: string }[];
-    password: string;
 };
 
 const groupVariant: Record<string, 'default' | 'secondary' | 'outline'> = {
@@ -54,9 +62,31 @@ export default function LoginCardsPage({
     cards,
     filters,
     roles,
-    password,
 }: Props) {
+    const can = useCan();
+    const canReset = can('users.update');
     const [search, setSearch] = useState(filters.search);
+    const [resetting, setResetting] = useState<LoginCard | null>(null);
+    const [processing, setProcessing] = useState(false);
+
+    const confirmReset = () => {
+        if (!resetting) {
+            return;
+        }
+
+        setProcessing(true);
+        router.post(
+            `/kartu-login/${resetting.id}/reset`,
+            {},
+            {
+                preserveScroll: true,
+                onFinish: () => {
+                    setProcessing(false);
+                    setResetting(null);
+                },
+            },
+        );
+    };
 
     useEffect(() => {
         const timeout = setTimeout(() => {
@@ -108,12 +138,8 @@ export default function LoginCardsPage({
                             <CardTitle>Kartu Login</CardTitle>
                             <CardDescription>
                                 Akun login seluruh guru, tendik, dan murid.
-                                Sandi bawaan:{' '}
-                                <span className="font-medium text-foreground">
-                                    {password}
-                                </span>{' '}
-                                — semua akun memakai sandi yang sama sampai
-                                diganti pengguna.
+                                Setiap akun punya sandi awal sendiri dan wajib
+                                menggantinya saat login pertama.
                             </CardDescription>
                         </div>
                         <div className="flex items-center gap-2">
@@ -188,13 +214,18 @@ export default function LoginCardsPage({
                                         <th className="px-3 py-2 font-medium">
                                             Peran
                                         </th>
+                                        {canReset && (
+                                            <th className="px-3 py-2 text-right font-medium whitespace-nowrap">
+                                                Aksi
+                                            </th>
+                                        )}
                                     </tr>
                                 </thead>
                                 <tbody>
                                     {cards.data.length === 0 ? (
                                         <tr>
                                             <td
-                                                colSpan={6}
+                                                colSpan={canReset ? 7 : 6}
                                                 className="px-3 py-8 text-center text-muted-foreground"
                                             >
                                                 Belum ada akun.
@@ -219,7 +250,11 @@ export default function LoginCardsPage({
                                                     {card.email}
                                                 </td>
                                                 <td className="px-3 py-2 font-mono">
-                                                    {card.password}
+                                                    {card.password ?? (
+                                                        <span className="font-sans text-xs text-muted-foreground">
+                                                            Sudah diganti
+                                                        </span>
+                                                    )}
                                                 </td>
                                                 <td className="px-3 py-2">
                                                     <Badge
@@ -232,6 +267,23 @@ export default function LoginCardsPage({
                                                         {card.group}
                                                     </Badge>
                                                 </td>
+                                                {canReset && (
+                                                    <td className="px-3 py-2 text-right whitespace-nowrap">
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="icon"
+                                                            className="size-8"
+                                                            onClick={() =>
+                                                                setResetting(
+                                                                    card,
+                                                                )
+                                                            }
+                                                            title="Reset sandi"
+                                                        >
+                                                            <KeyRound className="size-4" />
+                                                        </Button>
+                                                    </td>
+                                                )}
                                             </tr>
                                         ))
                                     )}
@@ -291,6 +343,34 @@ export default function LoginCardsPage({
                     </CardContent>
                 </Card>
             </div>
+
+            <Dialog
+                open={resetting !== null}
+                onOpenChange={(next) => (!next ? setResetting(null) : null)}
+            >
+                <DialogContent className="sm:max-w-md">
+                    <DialogHeader>
+                        <DialogTitle>Reset sandi?</DialogTitle>
+                        <DialogDescription>
+                            Sandi {resetting?.name} diganti dengan sandi awal
+                            acak yang baru. Pemilik akun wajib menggantinya saat
+                            login berikutnya.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <DialogFooter>
+                        <Button
+                            variant="outline"
+                            onClick={() => setResetting(null)}
+                            disabled={processing}
+                        >
+                            Batal
+                        </Button>
+                        <Button onClick={confirmReset} disabled={processing}>
+                            {processing ? 'Memproses…' : 'Reset sandi'}
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </>
     );
 }

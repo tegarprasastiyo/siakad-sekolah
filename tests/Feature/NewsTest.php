@@ -10,15 +10,16 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
+use Tests\Concerns\CreatesSuperuser;
 use Tests\TestCase;
 
 class NewsTest extends TestCase
 {
-    use RefreshDatabase;
+    use CreatesSuperuser, RefreshDatabase;
 
     private function admin(): User
     {
-        $role = Role::firstOrCreate(['name' => 'admin_sistem'], ['label' => 'Administrator Sistem']);
+        $role = $this->superuserRole();
         $user = User::factory()->create(['name' => 'Redaktur Berita']);
         $user->roles()->attach($role->id);
 

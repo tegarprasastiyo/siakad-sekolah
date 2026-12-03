@@ -8,15 +8,16 @@ use App\Models\Teacher;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
+use Tests\Concerns\CreatesSuperuser;
 use Tests\TestCase;
 
 class LoginCardTest extends TestCase
 {
-    use RefreshDatabase;
+    use CreatesSuperuser, RefreshDatabase;
 
     private function admin(): User
     {
-        $role = Role::firstOrCreate(['name' => 'admin_sistem'], ['label' => 'Administrator Sistem']);
+        $role = $this->superuserRole();
         $user = User::factory()->create(['name' => 'Zzz Admin']);
         $user->roles()->attach($role->id);
 
@@ -58,7 +59,6 @@ class LoginCardTest extends TestCase
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('login-cards/index')
-                ->where('password', 'password')
                 ->has('cards.data', 3)
                 ->where('cards.data.0.name', 'Ani Lestari')
                 ->where('cards.data.0.email', '24.0813@sekolah.id'));
@@ -74,8 +74,7 @@ class LoginCardTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->component('login-cards/print')
                 ->has('cards')
-                ->has('school.name')
-                ->where('password', 'password'));
+                ->has('school.name'));
     }
 
     public function test_admin_can_download_the_csv(): void

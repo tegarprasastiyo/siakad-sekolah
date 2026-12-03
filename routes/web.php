@@ -7,12 +7,16 @@ use App\Http\Controllers\AssignmentController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\ClassController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ForcePasswordController;
 use App\Http\Controllers\GradeController;
 use App\Http\Controllers\GtkController;
 use App\Http\Controllers\GuardianController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LearningController;
+use App\Http\Controllers\LetterTemplateController;
+use App\Http\Controllers\LoginCardController;
 use App\Http\Controllers\MajorController;
+use App\Http\Controllers\ManagementReportController;
 use App\Http\Controllers\MaterialController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\NewsController;
@@ -20,13 +24,10 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OrganizationStructureController;
 use App\Http\Controllers\PmbAdminController;
 use App\Http\Controllers\PmbController;
-use App\Http\Controllers\LoginCardController;
-use App\Http\Controllers\ManagementReportController;
 use App\Http\Controllers\PublicNewsController;
 use App\Http\Controllers\ScheduleController;
-use App\Http\Controllers\SchoolSettingController;
 use App\Http\Controllers\SchoolLetterController;
-use App\Http\Controllers\LetterTemplateController;
+use App\Http\Controllers\SchoolSettingController;
 use App\Http\Controllers\StaffController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\StudyGroupController;
@@ -55,6 +56,11 @@ Route::prefix('pmb')->name('pmb.')->group(function () {
     Route::get('/verifikasi/{application}', [PmbController::class, 'verify'])
         ->middleware('signed')
         ->name('verify');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::get('ganti-sandi', [ForcePasswordController::class, 'edit'])->name('password.force');
+    Route::put('ganti-sandi', [ForcePasswordController::class, 'update'])->middleware('throttle:6,1')->name('password.force.update');
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {
@@ -126,6 +132,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware('permission:login_cards.view')->get('kartu-login', [LoginCardController::class, 'index'])->name('login-cards.index');
     Route::middleware('permission:login_cards.view')->get('kartu-login/cetak', [LoginCardController::class, 'print'])->name('login-cards.print');
     Route::middleware('permission:login_cards.view')->get('kartu-login/csv', [LoginCardController::class, 'csv'])->name('login-cards.csv');
+    Route::middleware(['permission:users.update', 'throttle:30,1'])->post('kartu-login/{user}/reset', [LoginCardController::class, 'resetPassword'])->name('login-cards.reset');
 
     Route::middleware('permission:settings.view')->get('settings/school', [SchoolSettingController::class, 'edit'])->name('school.edit');
     Route::middleware('permission:settings.update')->put('settings/school', [SchoolSettingController::class, 'update'])->name('school.update');

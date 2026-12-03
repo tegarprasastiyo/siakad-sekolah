@@ -7,8 +7,10 @@ namespace App\Providers;
 use App\Actions\Fortify\CreateNewUser;
 /* @end-chisel-registration */
 use App\Actions\Fortify\ResetUserPassword;
+use App\Support\LoginIdentifier;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
@@ -43,6 +45,15 @@ class FortifyServiceProvider extends ServiceProvider
     private function configureActions(): void
     {
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
+
+        // AUTH-05: email, NIS/NISN, NIP/NUPTK, atau nomor HP wali.
+        Fortify::authenticateUsing(function (Request $request) {
+            $user = LoginIdentifier::resolve((string) $request->input(Fortify::username()));
+
+            return $user !== null && Hash::check((string) $request->input('password'), $user->password)
+                ? $user
+                : null;
+        });
         /* @chisel-registration */
         Fortify::createUsersUsing(CreateNewUser::class);
         /* @end-chisel-registration */
