@@ -310,6 +310,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware('permission:pmb.assign')->patch('pmb-admin/{application}/assignment', [PmbAdminController::class, 'assign'])->name('pmb.admin.assign');
     Route::middleware('permission:pmb.update')->patch('pmb-admin/{application}/review', [PmbAdminController::class, 'review'])->name('pmb.admin.review');
     Route::middleware('permission:pmb.delete')->delete('pmb-admin/{application}', [PmbAdminController::class, 'destroy'])->name('pmb.admin.destroy');
+    Route::middleware(['permission:pmb.convert', 'throttle:20,1'])->post('pmb-admin/{application}/jadikan-siswa', [PmbAdminController::class, 'convert'])->name('pmb.admin.convert');
 
     Route::middleware('permission:users.view')->get('guardians', [GuardianController::class, 'index'])->name('guardians.index');
     Route::middleware('permission:users.create')->post('guardians', [GuardianController::class, 'store'])->name('guardians.store');

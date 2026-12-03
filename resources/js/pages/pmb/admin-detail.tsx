@@ -1,4 +1,4 @@
-import { Head, Link, router, usePage } from '@inertiajs/react';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import {
     ArrowLeft,
     Check,
@@ -8,6 +8,7 @@ import {
     RotateCcw,
     ScanLine,
     Trash2,
+    UserPlus,
     X,
 } from 'lucide-react';
 import { useState } from 'react';
@@ -29,6 +30,8 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { downloadQrCode } from '@/lib/qr';
 import type { PmbApplication, PmbDocumentUrls, PmbStatus } from '@/types';
 
@@ -37,8 +40,100 @@ type Props = {
     documents: PmbDocumentUrls;
     proof_url: string;
     assignees: { id: number; name: string }[];
-    can: { assign: boolean; review: boolean; delete: boolean };
+    conversion: {
+        student: {
+            id: number;
+            name: string;
+            nis: string;
+            class_name: string | null;
+        } | null;
+        converted_at: string | null;
+        classOptions: { value: string; label: string }[];
+    };
+    can: {
+        assign: boolean;
+        review: boolean;
+        delete: boolean;
+        convert: boolean;
+    };
 };
+
+function ConvertCard({
+    applicationId,
+    classOptions,
+}: {
+    applicationId: number;
+    classOptions: { value: string; label: string }[];
+}) {
+    const form = useForm({ nis: '', class_id: classOptions[0]?.value ?? '' });
+
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle>Jadikan Siswa</CardTitle>
+                <CardDescription>
+                    Membuat data siswa aktif, akun murid, dan akun orang tua
+                    dari data pendaftaran. Sandi awal dicetak lewat Kartu Login.
+                </CardDescription>
+            </CardHeader>
+            <CardContent>
+                <form
+                    className="space-y-3"
+                    onSubmit={(event) => {
+                        event.preventDefault();
+                        form.post(`/pmb-admin/${applicationId}/jadikan-siswa`, {
+                            preserveScroll: true,
+                        });
+                    }}
+                >
+                    <div className="grid gap-2">
+                        <Label htmlFor="nis">NIS</Label>
+                        <Input
+                            id="nis"
+                            value={form.data.nis}
+                            onChange={(event) =>
+                                form.setData('nis', event.target.value)
+                            }
+                            required
+                        />
+                        {form.errors.nis && (
+                            <p className="text-sm text-red-600 dark:text-red-400">
+                                {form.errors.nis}
+                            </p>
+                        )}
+                    </div>
+                    <div className="grid gap-2">
+                        <Label htmlFor="class_id">Kelas</Label>
+                        <select
+                            id="class_id"
+                            value={form.data.class_id}
+                            onChange={(event) =>
+                                form.setData('class_id', event.target.value)
+                            }
+                            className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                            required
+                        >
+                            {classOptions.map((option) => (
+                                <option key={option.value} value={option.value}>
+                                    {option.label}
+                                </option>
+                            ))}
+                        </select>
+                        {form.errors.class_id && (
+                            <p className="text-sm text-red-600 dark:text-red-400">
+                                {form.errors.class_id}
+                            </p>
+                        )}
+                    </div>
+                    <Button type="submit" disabled={form.processing}>
+                        <UserPlus className="size-4" />
+                        {form.processing ? 'Menyimpan…' : 'Jadikan siswa'}
+                    </Button>
+                </form>
+            </CardContent>
+        </Card>
+    );
+}
 
 function formatDateTime(value: string | null): string {
     if (!value) {
@@ -89,6 +184,7 @@ export default function PmbAdminDetail({
     documents,
     proof_url,
     assignees,
+    conversion,
     can,
 }: Props) {
     const { errors } = usePage<{ errors: Record<string, string> }>().props;
@@ -495,7 +591,37 @@ export default function PmbAdminDetail({
                             </Card>
                         )}
 
-                        {can.delete && (
+                        {conversion.student && (
+                            <Card>
+                                <CardHeader>
+                                    <CardTitle>Sudah Menjadi Siswa</CardTitle>
+                                    <CardDescription>
+                                        {conversion.student.name} · NIS{' '}
+                                        {conversion.student.nis} ·{' '}
+                                        {conversion.student.class_name ??
+                                            'Tanpa kelas'}
+                                    </CardDescription>
+                                </CardHeader>
+                                <CardContent>
+                                    <p className="text-sm text-muted-foreground">
+                                        Dikonversi{' '}
+                                        {formatDateTime(
+                                            conversion.converted_at,
+                                        )}
+                                        . Status pendaftaran dikunci.
+                                    </p>
+                                </CardContent>
+                            </Card>
+                        )}
+
+                        {can.convert && (
+                            <ConvertCard
+                                applicationId={application.id}
+                                classOptions={conversion.classOptions}
+                            />
+                        )}
+
+                        {can.delete && !conversion.student && (
                             <Card className="border-red-200">
                                 <CardHeader>
                                     <CardTitle className="text-red-700">

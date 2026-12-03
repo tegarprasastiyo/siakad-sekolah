@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Major;
 use App\Models\AcademicYear;
+use App\Models\Major;
 use App\Models\PmbApplication;
+use App\Models\SchoolClass;
 use App\Models\User;
 use App\Services\ActivityLogger;
+use App\Services\PmbConverter;
 use App\Support\TataUsahaScope;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -65,7 +67,8 @@ class PmbAdminController extends Controller
     public function show(Request $request, PmbApplication $application): Response
     {
         TataUsahaScope::assertPmbApplication($request->user(), $application);
-        $application->load(['major:id,code,name', 'reviewer:id,name', 'assignee:id,name', 'academicYear:id,name']);
+        $application->load(['major:id,code,name', 'reviewer:id,name', 'assignee:id,name', 'academicYear:id,name', 'student:id,name,nis,class_id', 'student.schoolClass:id,name']);
+        $canConvert = $request->user()->hasPermissionTo('pmb.convert') && $application->status === 'diterima' && $application->student_id === null;
         $canAssign = $request->user()->hasPermissionTo('pmb.assign');
         $activeYearId = AcademicYear::active()->orderByDesc('start_date')->value('id');
 
@@ -85,7 +88,22 @@ class PmbAdminController extends Controller
                 ? User::query()->whereHas('roles', fn ($roles) => $roles->where('name', 'tata_usaha'))
                     ->orderBy('name')->get(['id', 'name'])
                 : [],
+            'conversion' => [
+                'student' => $application->student ? [
+                    'id' => $application->student->id,
+                    'name' => $application->student->name,
+                    'nis' => $application->student->nis,
+                    'class_name' => $application->student->schoolClass?->name,
+                ] : null,
+                'converted_at' => $application->converted_at?->toDateTimeString(),
+                // Kelas jurusan pilihan pendaftar didahulukan.
+                'classOptions' => $canConvert
+                    ? SchoolClass::orderByRaw('CASE WHEN major_id = ? THEN 0 ELSE 1 END', [$application->major_id])->orderBy('name')->get(['id', 'name'])
+                        ->map(fn (SchoolClass $class) => ['value' => (string) $class->id, 'label' => $class->name])
+                    : [],
+            ],
             'can' => [
+                'convert' => $canConvert,
                 'assign' => $canAssign
                     && $activeYearId !== null
                     && (int) $application->academic_year_id === (int) $activeYearId
@@ -152,6 +170,10 @@ class PmbAdminController extends Controller
     public function review(Request $request, PmbApplication $application): RedirectResponse
     {
         TataUsahaScope::assertPmbApplication($request->user(), $application);
+
+        if ($application->student_id !== null) {
+            return redirect()->back()->with('error', 'Pendaftar sudah dijadikan siswa; status tidak bisa diubah lagi.');
+        }
         $data = $request->validate([
             'status' => ['required', Rule::in(['pending', 'diterima', 'ditolak'])],
             'review_note' => ['nullable', 'required_if:status,ditolak', 'string', 'max:1000'],
@@ -174,9 +196,28 @@ class PmbAdminController extends Controller
         return redirect()->back()->with('success', "Status {$application->registration_number} diperbarui menjadi {$application->status}.");
     }
 
+    /** PMB-01: pendaftar diterima menjadi siswa + akun murid + akun orang tua. */
+    public function convert(Request $request, PmbApplication $application, PmbConverter $converter): RedirectResponse
+    {
+        $data = $request->validate([
+            'nis' => ['required', 'string', 'max:30', 'unique:students,nis'],
+            'class_id' => ['required', 'integer', 'exists:classes,id'],
+        ]);
+
+        $student = $converter->convert($application, trim($data['nis']), (int) $data['class_id']);
+
+        ActivityLogger::log('create', "Menjadikan pendaftar {$application->registration_number} sebagai siswa {$student->name} (NIS {$student->nis})", $student, 'pmb');
+
+        return redirect()->back()->with('success', "{$student->name} kini terdaftar sebagai siswa. Kartu login murid dan orang tua bisa dicetak dari menu Kartu Login.");
+    }
+
     public function destroy(Request $request, PmbApplication $application): RedirectResponse
     {
         TataUsahaScope::assertPmbApplication($request->user(), $application);
+
+        if ($application->student_id !== null) {
+            return redirect()->back()->with('error', 'Pendaftar sudah dijadikan siswa; data pendaftaran disimpan sebagai riwayat.');
+        }
         foreach ($application->documentPaths() as $path) {
             Storage::disk(PmbApplication::DOCUMENT_DISK)->delete($path);
         }

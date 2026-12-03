@@ -34,6 +34,7 @@ class PmbApplication extends Model
             'birth_date' => 'date',
             'reviewed_at' => 'datetime',
             'submitted_at' => 'datetime',
+            'converted_at' => 'datetime',
         ];
     }
 
@@ -51,6 +52,14 @@ class PmbApplication extends Model
     public function academicYear(): BelongsTo
     {
         return $this->belongsTo(AcademicYear::class);
+    }
+
+    /**
+     * @return BelongsTo<Student, $this>
+     */
+    public function student(): BelongsTo
+    {
+        return $this->belongsTo(Student::class);
     }
 
     /**

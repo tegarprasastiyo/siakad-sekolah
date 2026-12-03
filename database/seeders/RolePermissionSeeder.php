@@ -83,6 +83,7 @@ class RolePermissionSeeder extends Seeder
         'payments.create' => ['payments', 'Mencatat Pembayaran Tunai', ['bendahara']],
         'payments.verify' => ['payments', 'Memverifikasi Bukti Transfer', ['bendahara']],
         'finance_reports.view' => ['finance_reports', 'Melihat Laporan Keuangan', ['bendahara', 'kepala_sekolah']],
+        'pmb.convert' => ['pmb', 'Menjadikan Pendaftar Diterima sebagai Siswa', ['operator']],
     ];
 
     private const ACTION_LABELS = [

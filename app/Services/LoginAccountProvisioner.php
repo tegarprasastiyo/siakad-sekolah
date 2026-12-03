@@ -88,9 +88,9 @@ class LoginAccountProvisioner
     /**
      * @param  array{accounts_created: int, accounts_reused: int, already_linked: int, linked: int}  $result
      */
-    private function resolveUser(Model $row, string $kind, string $role, array &$result): User
+    private function resolveUser(Model $row, string $kind, string $role, array &$result, ?string $local = null): User
     {
-        $local = $this->localPart($row, $kind, $role);
+        $local ??= $this->localPart($row, $kind, $role);
 
         $existing = User::where('email', $local.'@'.self::DOMAIN)->first();
 
@@ -120,6 +120,17 @@ class LoginAccountProvisioner
         $result['accounts_created']++;
 
         return $user;
+    }
+
+    /**
+     * Akun untuk satu baris data (dipakai konversi PMB). $local menimpa bagian depan surel bawaan,
+     * misalnya "wali-<NIS>" untuk akun orang tua.
+     */
+    public function accountFor(Model $row, string $role, ?string $local = null): User
+    {
+        $result = ['accounts_created' => 0, 'accounts_reused' => 0, 'already_linked' => 0, 'linked' => 0];
+
+        return $this->resolveUser($row, self::SOURCES[$role] ?? 'student', $role, $result, $local);
     }
 
     private function localPart(Model $row, string $kind, string $role): string
