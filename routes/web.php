@@ -22,6 +22,7 @@ use App\Http\Controllers\MessageController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OrganizationStructureController;
+use App\Http\Controllers\ParentPortalController;
 use App\Http\Controllers\PmbAdminController;
 use App\Http\Controllers\PmbController;
 use App\Http\Controllers\PublicNewsController;
@@ -123,6 +124,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware('permission:academic_years.create')->post('academic-years', [AcademicYearController::class, 'store'])->name('academic-years.store');
     Route::middleware('permission:academic_years.update')->put('academic-years/{academicYear}', [AcademicYearController::class, 'update'])->name('academic-years.update');
     Route::middleware('permission:academic_years.delete')->delete('academic-years/{academicYear}', [AcademicYearController::class, 'destroy'])->name('academic-years.destroy');
+
+    Route::middleware('permission:parent_portal.view')->get('anak-saya', [ParentPortalController::class, 'index'])->name('parent.children');
 
     Route::middleware('permission:users.view')->get('users', [UserController::class, 'index'])->name('users.index');
     Route::middleware('permission:users.create')->post('users', [UserController::class, 'store'])->name('users.store');

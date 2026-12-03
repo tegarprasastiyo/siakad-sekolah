@@ -9,6 +9,7 @@ import {
     ClipboardList,
     Contact,
     GraduationCap,
+    HeartHandshake,
     IdCard,
     Layers,
     LayoutGrid,
@@ -53,6 +54,7 @@ type NavigationPage = {
 
 const iconMap: Record<string, LucideIcon> = {
     dashboard: LayoutGrid,
+    'parent-children': HeartHandshake,
     learn: GraduationCap,
     'learn-tasks': ClipboardList,
     'learn-materials': LibraryBig,

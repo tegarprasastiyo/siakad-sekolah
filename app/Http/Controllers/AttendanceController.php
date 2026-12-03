@@ -5,11 +5,14 @@ namespace App\Http\Controllers;
 use App\Models\Attendance;
 use App\Models\SchoolClass;
 use App\Models\Student;
-use App\Support\HomeroomScope;
-use App\Support\CounselingScope;
-use App\Support\TeacherScope;
+use App\Notifications\StudentMarkedAbsent;
 use App\Services\ActivityLogger;
+use App\Support\CounselingScope;
+use App\Support\HomeroomScope;
+use App\Support\TeacherScope;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -135,16 +138,59 @@ class AttendanceController extends Controller
             'recorded_by' => $request->user()?->id,
         ])->all();
 
+        $class = SchoolClass::find($data['class_id']);
+        $newlyAbsent = $this->newlyAbsentStudentIds($rows, $data['date']);
+
         if ($rows !== []) {
             Attendance::upsert($rows, ['student_id', 'date'], ['class_id', 'status', 'note', 'recorded_by']);
         }
 
-        $class = SchoolClass::find($data['class_id']);
+        $this->notifyGuardians($newlyAbsent, CarbonImmutable::parse($data['date']), $class?->name);
+
         $count = count($rows);
 
         ActivityLogger::log('create', "Mengisi presensi {$class?->name} tanggal {$data['date']} ({$count} siswa)", null, 'attendances');
 
         return redirect()->back()->with('success', "Presensi {$class?->name} tersimpan ({$count} siswa).");
+    }
+
+    /**
+     * Siswa yang di simpanan ini berstatus alpa tetapi sebelumnya belum alpa pada tanggal itu.
+     *
+     * @param  array<int, array<string, mixed>>  $rows
+     * @return array<int, int>
+     */
+    private function newlyAbsentStudentIds(array $rows, string $date): array
+    {
+        $absentIds = collect($rows)->where('status', 'alpha')->pluck('student_id')->map(fn ($id) => (int) $id);
+
+        if ($absentIds->isEmpty()) {
+            return [];
+        }
+
+        $alreadyAbsent = Attendance::whereIn('student_id', $absentIds)
+            ->whereDate('date', $date)
+            ->where('status', 'alpha')
+            ->pluck('student_id')
+            ->map(fn ($id) => (int) $id);
+
+        return $absentIds->diff($alreadyAbsent)->values()->all();
+    }
+
+    /** @param  array<int, int>  $studentIds */
+    private function notifyGuardians(array $studentIds, CarbonImmutable $date, ?string $className): void
+    {
+        if ($studentIds === []) {
+            return;
+        }
+
+        Student::with('guardians.user')->whereIn('id', $studentIds)->get()->each(function (Student $student) use ($date, $className) {
+            $users = $student->guardians->pluck('user')->filter()->unique('id');
+
+            if ($users->isNotEmpty()) {
+                Notification::send($users, new StudentMarkedAbsent($student, $date, $className));
+            }
+        });
     }
 
     public function destroy(Request $request, Attendance $attendance)

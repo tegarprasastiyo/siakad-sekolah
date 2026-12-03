@@ -28,6 +28,12 @@ class Navigation
                 ],
             ],
             [
+                'label' => 'Orang Tua',
+                'items' => [
+                    ['key' => 'parent-children', 'title' => 'Anak Saya', 'href' => '/anak-saya', 'permission' => 'parent_portal.view'],
+                ],
+            ],
+            [
                 'label' => 'Ruang Belajar',
                 'items' => [
                     ['key' => 'learn', 'title' => 'Beranda Belajar', 'href' => '/belajar', 'permission' => 'materials.view'],

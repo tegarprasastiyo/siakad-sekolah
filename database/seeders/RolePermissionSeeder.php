@@ -39,6 +39,12 @@ class RolePermissionSeeder extends Seeder
         'letter_templates' => 'Format Surat',
     ];
 
+    /** Izin di luar pola CRUD modul: name => [module, label]. */
+    private const EXTRA_PERMISSIONS = [
+        'pmb.assign' => ['pmb', 'Menugaskan Penerimaan Murid Baru'],
+        'parent_portal.view' => ['parent_portal', 'Melihat Portal Orang Tua'],
+    ];
+
     private const ACTION_LABELS = [
         'view' => 'Melihat',
         'create' => 'Menambah',
@@ -97,10 +103,9 @@ class RolePermissionSeeder extends Seeder
             }
         }
 
-        Permission::updateOrCreate(
-            ['name' => 'pmb.assign'],
-            ['module' => 'pmb', 'label' => 'Menugaskan Penerimaan Murid Baru'],
-        );
+        foreach (self::EXTRA_PERMISSIONS as $name => [$module, $label]) {
+            Permission::updateOrCreate(['name' => $name], ['module' => $module, 'label' => $label]);
+        }
 
         $masterView = fn (string $module) => "{$module}.view";
 
@@ -157,7 +162,7 @@ class RolePermissionSeeder extends Seeder
                 'grades.view', 'attendances.view',
                 'submissions.view', 'submissions.create', 'submissions.update',
             ], $messaging),
-            'orang_tua' => array_merge(['schedules.view', 'grades.view', 'attendances.view', 'announcements.view'], $messaging),
+            'orang_tua' => array_merge(['parent_portal.view', 'schedules.view', 'grades.view', 'attendances.view', 'announcements.view'], $messaging),
             'admin_sistem' => ['settings.view', 'settings.update', 'logs.view'],
         ];
 
@@ -167,5 +172,4 @@ class RolePermissionSeeder extends Seeder
             $role->permissions()->sync($ids);
         }
     }
-
 }
