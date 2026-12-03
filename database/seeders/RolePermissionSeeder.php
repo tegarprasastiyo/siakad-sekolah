@@ -72,6 +72,17 @@ class RolePermissionSeeder extends Seeder
         'calendar.create' => ['calendar', 'Menambah Agenda Kalender', ['operator', 'kepala_sekolah', 'waka']],
         'calendar.update' => ['calendar', 'Mengubah Agenda Kalender', ['operator', 'kepala_sekolah', 'waka']],
         'calendar.delete' => ['calendar', 'Menghapus Agenda Kalender', ['operator', 'kepala_sekolah', 'waka']],
+        'fee_types.view' => ['fee_types', 'Melihat Jenis Biaya', ['bendahara', 'kepala_sekolah']],
+        'fee_types.create' => ['fee_types', 'Menambah Jenis Biaya', ['bendahara']],
+        'fee_types.update' => ['fee_types', 'Mengubah Jenis Biaya', ['bendahara']],
+        'fee_types.delete' => ['fee_types', 'Menghapus Jenis Biaya', ['bendahara']],
+        'invoices.view' => ['invoices', 'Melihat Tagihan Siswa', ['bendahara', 'kepala_sekolah']],
+        'invoices.create' => ['invoices', 'Membuat Tagihan Siswa', ['bendahara']],
+        'invoices.update' => ['invoices', 'Mengubah Potongan & Membatalkan Tagihan', ['bendahara']],
+        'payments.view' => ['payments', 'Melihat Pembayaran', ['bendahara', 'kepala_sekolah']],
+        'payments.create' => ['payments', 'Mencatat Pembayaran Tunai', ['bendahara']],
+        'payments.verify' => ['payments', 'Memverifikasi Bukti Transfer', ['bendahara']],
+        'finance_reports.view' => ['finance_reports', 'Melihat Laporan Keuangan', ['bendahara', 'kepala_sekolah']],
     ];
 
     private const ACTION_LABELS = [
@@ -111,7 +122,7 @@ class RolePermissionSeeder extends Seeder
             ['name' => 'orang_tua', 'label' => 'Orang Tua/Wali', 'description' => 'Monitoring anak, jadwal, presensi, nilai, dan komunikasi'],
             ['name' => 'wali_kelas', 'label' => 'Wali Kelas', 'description' => 'Monitoring kelas dan komunikasi dengan orang tua'],
             ['name' => 'bk', 'label' => 'Guru BK', 'description' => 'Konseling, pembinaan, dan tindak lanjut'],
-            ['name' => 'bendahara', 'label' => 'Bendahara', 'description' => 'Pengumuman dan komunikasi; modul transaksi keuangan belum tersedia'],
+            ['name' => 'bendahara', 'label' => 'Bendahara', 'description' => 'Keuangan: jenis biaya, tagihan, verifikasi pembayaran, kwitansi, dan laporan'],
             ['name' => 'tata_usaha', 'label' => 'Tata Usaha', 'description' => 'PMB yang ditugaskan dan surat yang dibuat sendiri'],
             ['name' => 'kepegawaian', 'label' => 'Kepegawaian', 'description' => 'Pengelolaan data guru dan tenaga kependidikan'],
             ['name' => 'bkk', 'label' => 'BKK', 'description' => 'Bursa Kerja Khusus: data ringkas siswa, kelas, dan jurusan untuk layanan karier; tanpa kontak wali'],

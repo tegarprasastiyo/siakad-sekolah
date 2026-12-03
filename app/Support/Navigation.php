@@ -32,6 +32,7 @@ class Navigation
                 'label' => 'Orang Tua',
                 'items' => [
                     ['key' => 'parent-children', 'title' => 'Anak Saya', 'href' => '/anak-saya', 'permission' => 'parent_portal.view'],
+                    ['key' => 'parent-invoices', 'title' => 'Tagihan Anak', 'href' => '/anak-saya/tagihan', 'permission' => 'parent_portal.view'],
                 ],
             ],
             [
@@ -77,6 +78,15 @@ class Navigation
                     ['key' => 'subjects', 'title' => 'Mata Pelajaran', 'href' => '/subjects', 'permission' => 'subjects.view'],
                     ['key' => 'academic-years', 'title' => 'Tahun Ajaran', 'href' => '/academic-years', 'permission' => 'academic_years.view'],
                     ['key' => 'promotions', 'title' => 'Kenaikan Kelas', 'href' => '/kenaikan-kelas', 'permission' => 'promotions.process'],
+                ],
+            ],
+            [
+                'label' => 'Keuangan',
+                'items' => [
+                    ['key' => 'invoices', 'title' => 'Tagihan Siswa', 'href' => '/keuangan/tagihan', 'permission' => 'invoices.view'],
+                    ['key' => 'payments', 'title' => 'Verifikasi Pembayaran', 'href' => '/keuangan/pembayaran', 'permission' => 'payments.view'],
+                    ['key' => 'fee-types', 'title' => 'Jenis Biaya', 'href' => '/keuangan/jenis-biaya', 'permission' => 'fee_types.view'],
+                    ['key' => 'finance-reports', 'title' => 'Laporan Keuangan', 'href' => '/keuangan/laporan', 'permission' => 'finance_reports.view'],
                 ],
             ],
             [

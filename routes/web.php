@@ -10,12 +10,15 @@ use App\Http\Controllers\ClassController;
 use App\Http\Controllers\CounselingController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DisciplineController;
+use App\Http\Controllers\FeeTypeController;
+use App\Http\Controllers\FinanceReportController;
 use App\Http\Controllers\ForcePasswordController;
 use App\Http\Controllers\GradeController;
 use App\Http\Controllers\GradeWeightController;
 use App\Http\Controllers\GtkController;
 use App\Http\Controllers\GuardianController;
 use App\Http\Controllers\HomeroomController;
+use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LearningController;
 use App\Http\Controllers\LetterTemplateController;
@@ -27,7 +30,9 @@ use App\Http\Controllers\MessageController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OrganizationStructureController;
+use App\Http\Controllers\ParentInvoiceController;
 use App\Http\Controllers\ParentPortalController;
+use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PmbAdminController;
 use App\Http\Controllers\PmbController;
 use App\Http\Controllers\PromotionController;
@@ -55,6 +60,11 @@ Route::get('berita/{news}', [PublicNewsController::class, 'show'])->name('news.s
 Route::get('organization-photo/{filename}', [OrganizationStructureController::class, 'showPhoto'])
     ->where('filename', '[A-Za-z0-9._-]+')
     ->name('organization-structure.photo.show');
+
+// KEU-05: verifikasi kwitansi dari QR; tautan bertanda tangan, tanpa login.
+Route::get('kwitansi/{payment}/verifikasi', [PaymentController::class, 'verify'])
+    ->middleware(['signed', 'throttle:30,1'])
+    ->name('receipts.verify');
 
 Route::prefix('pmb')->name('pmb.')->group(function () {
     Route::get('/', [PmbController::class, 'index'])->name('landing');
@@ -179,6 +189,28 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware('permission:violation_types.create')->post('bk/jenis-pelanggaran', [ViolationTypeController::class, 'store'])->name('violation-types.store');
     Route::middleware('permission:violation_types.update')->put('bk/jenis-pelanggaran/{violationType}', [ViolationTypeController::class, 'update'])->name('violation-types.update');
     Route::middleware('permission:violation_types.delete')->delete('bk/jenis-pelanggaran/{violationType}', [ViolationTypeController::class, 'destroy'])->name('violation-types.destroy');
+
+    // Keuangan (KEU-01..06)
+    Route::middleware('permission:fee_types.view')->get('keuangan/jenis-biaya', [FeeTypeController::class, 'index'])->name('fee-types.index');
+    Route::middleware('permission:fee_types.create')->post('keuangan/jenis-biaya', [FeeTypeController::class, 'store'])->name('fee-types.store');
+    Route::middleware('permission:fee_types.update')->put('keuangan/jenis-biaya/{feeType}', [FeeTypeController::class, 'update'])->name('fee-types.update');
+    Route::middleware('permission:fee_types.delete')->delete('keuangan/jenis-biaya/{feeType}', [FeeTypeController::class, 'destroy'])->name('fee-types.destroy');
+    Route::middleware('permission:invoices.view')->get('keuangan/tagihan', [InvoiceController::class, 'index'])->name('invoices.index');
+    Route::middleware(['permission:invoices.create', 'throttle:20,1'])->post('keuangan/tagihan/buat-massal', [InvoiceController::class, 'generate'])->name('invoices.generate');
+    Route::middleware('permission:invoices.view')->get('keuangan/tagihan/{invoice}', [InvoiceController::class, 'show'])->name('invoices.show');
+    Route::middleware('permission:invoices.update')->put('keuangan/tagihan/{invoice}', [InvoiceController::class, 'update'])->name('invoices.update');
+    Route::middleware('permission:invoices.update')->post('keuangan/tagihan/{invoice}/batalkan', [InvoiceController::class, 'cancel'])->name('invoices.cancel');
+    Route::middleware('permission:payments.create')->post('keuangan/tagihan/{invoice}/pembayaran', [PaymentController::class, 'store'])->name('payments.store');
+    Route::middleware('permission:payments.view')->get('keuangan/pembayaran', [PaymentController::class, 'index'])->name('payments.index');
+    Route::middleware('permission:payments.verify')->post('keuangan/pembayaran/{payment}/terima', [PaymentController::class, 'accept'])->name('payments.accept');
+    Route::middleware('permission:payments.verify')->post('keuangan/pembayaran/{payment}/tolak', [PaymentController::class, 'reject'])->name('payments.reject');
+    // Bukti & kwitansi: bendahara/kepala sekolah atau orang tua siswa terkait (dicek di controller).
+    Route::get('keuangan/pembayaran/{payment}/bukti', [PaymentController::class, 'proof'])->name('payments.proof');
+    Route::get('kwitansi/{payment}', [PaymentController::class, 'receipt'])->name('payments.receipt');
+    Route::middleware('permission:finance_reports.view')->get('keuangan/laporan', [FinanceReportController::class, 'index'])->name('finance-reports.index');
+    Route::middleware(['permission:finance_reports.view', 'throttle:10,1'])->get('keuangan/laporan/ekspor', [FinanceReportController::class, 'export'])->name('finance-reports.export');
+    Route::middleware('permission:parent_portal.view')->get('anak-saya/tagihan', [ParentInvoiceController::class, 'index'])->name('parent.invoices');
+    Route::middleware(['permission:parent_portal.view', 'throttle:10,1'])->post('anak-saya/tagihan/{invoice}/bayar', [ParentInvoiceController::class, 'store'])->name('parent.invoices.pay');
 
     Route::middleware('permission:users.view')->get('users', [UserController::class, 'index'])->name('users.index');
     Route::middleware('permission:users.create')->post('users', [UserController::class, 'store'])->name('users.store');

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Assignment;
 use App\Models\CalendarEvent;
+use App\Models\Invoice;
 use App\Models\Role;
 use App\Models\SchoolClass;
 use App\Models\User;
@@ -67,12 +68,30 @@ class CalendarController extends Controller
             ->limit(200)
             ->get()
             ->map(fn (Assignment $assignment) => [
-                'id' => $assignment->id,
+                'id' => 'tugas-'.$assignment->id,
                 'title' => $assignment->title,
                 'date' => $assignment->due_date?->toDateString(),
                 'subject' => $assignment->subject?->name,
                 'class_name' => $assignment->schoolClass?->name,
             ]);
+
+        // KAL-02: orang tua juga melihat jatuh tempo tagihan anaknya.
+        $childIds = GuardianScope::studentIds($user);
+        if ($childIds !== []) {
+            $deadlines = $deadlines->concat(Invoice::with('student:id,name')
+                ->open()
+                ->whereIn('student_id', $childIds)
+                ->whereBetween('due_date', [$from, $to])
+                ->orderBy('due_date')
+                ->get()
+                ->map(fn (Invoice $invoice) => [
+                    'id' => 'tagihan-'.$invoice->id,
+                    'title' => $invoice->title,
+                    'date' => $invoice->due_date->toDateString(),
+                    'subject' => 'Tagihan',
+                    'class_name' => $invoice->student?->name,
+                ]))->sortBy('date')->values();
+        }
 
         return Inertia::render('calendar/index', [
             'month' => [

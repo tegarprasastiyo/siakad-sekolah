@@ -22,6 +22,10 @@ void createInertiaApp({
                 return null;
             case name === 'report-cards/print':
                 return null;
+            case name === 'finance/receipt':
+                return null;
+            case name === 'finance/receipt-verify':
+                return null;
             case name.startsWith('pmb/admin'):
                 return AppLayout;
             case name.startsWith('pmb/'):

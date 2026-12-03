@@ -1,12 +1,14 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
     ArrowUpWideNarrow,
+    BadgeCheck,
     BookMarked,
     BookOpen,
     Building2,
     CalendarClock,
     CalendarDays,
     CalendarRange,
+    ChartPie,
     ClipboardCheck,
     ClipboardList,
     Contact,
@@ -29,12 +31,15 @@ import {
     Percent,
     Scale,
     School,
+    Receipt,
     ScrollText,
     ShieldAlert,
+    Tags,
     UserCog,
     UserPlus,
     Users,
     UsersRound,
+    Wallet,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
@@ -64,6 +69,11 @@ type NavigationPage = {
 const iconMap: Record<string, LucideIcon> = {
     dashboard: LayoutGrid,
     'parent-children': HeartHandshake,
+    'parent-invoices': Wallet,
+    invoices: Receipt,
+    payments: BadgeCheck,
+    'fee-types': Tags,
+    'finance-reports': ChartPie,
     calendar: CalendarDays,
     homeroom: UsersRound,
     'student-notes': NotebookTabs,

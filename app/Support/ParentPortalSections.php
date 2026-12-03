@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\AcademicYear;
 use App\Models\DisciplinaryRecord;
+use App\Models\Invoice;
 use App\Models\ReportCard;
 use App\Models\Student;
 
@@ -22,7 +23,27 @@ final class ParentPortalSections
         return array_filter([
             'discipline' => self::discipline($child, $year),
             'report_cards' => self::reportCards($child),
+            'invoices' => self::invoices($child),
         ], fn ($section) => $section !== null);
+    }
+
+    /** @return array<string, mixed> Tagihan terbuka, urut jatuh tempo terdekat. */
+    private static function invoices(Student $child): array
+    {
+        $open = Invoice::where('student_id', $child->id)->open()->orderBy('due_date')->get();
+
+        return [
+            'outstanding' => (int) $open->sum(fn (Invoice $invoice) => $invoice->remaining()),
+            'items' => $open->take(5)->map(fn (Invoice $invoice) => [
+                'id' => $invoice->id,
+                'title' => $invoice->title,
+                'due_date' => $invoice->due_date->toDateString(),
+                'total' => $invoice->netAmount(),
+                'paid' => $invoice->paid_amount,
+                'status' => $invoice->isOverdue() ? 'Terlambat' : $invoice->statusLabel(),
+            ])->values()->all(),
+            'url' => '/anak-saya/tagihan?anak='.$child->id,
+        ];
     }
 
     /** @return array<int, array<string, mixed>> Hanya rapor yang sudah final. */

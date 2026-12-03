@@ -41,7 +41,7 @@ type CalendarEvent = {
 };
 
 type Deadline = {
-    id: number;
+    id: string;
     title: string;
     date: string;
     subject: string | null;
@@ -369,8 +369,8 @@ export default function CalendarPage({
                                 {month.label}
                             </CardTitle>
                             <CardDescription>
-                                Agenda sekolah dan tenggat tugas yang relevan
-                                untuk Anda.
+                                Agenda sekolah serta tenggat tugas dan tagihan
+                                yang relevan untuk Anda.
                             </CardDescription>
                         </div>
                         <div className="flex items-center gap-2">
@@ -478,7 +478,7 @@ export default function CalendarPage({
                                                             {
                                                                 dayDeadlines.length
                                                             }{' '}
-                                                            tenggat tugas
+                                                            tenggat
                                                         </div>
                                                     )}
                                                 </div>
@@ -585,9 +585,10 @@ export default function CalendarPage({
 
                     <Card>
                         <CardHeader>
-                            <CardTitle>Tenggat tugas</CardTitle>
+                            <CardTitle>Tenggat</CardTitle>
                             <CardDescription>
-                                Dari kelas yang Anda ikuti, ajar, atau pantau.
+                                Tugas dari kelas yang Anda ikuti, ajar, atau
+                                pantau, serta jatuh tempo tagihan anak.
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="p-0">
