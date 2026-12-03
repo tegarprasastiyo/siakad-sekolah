@@ -10,6 +10,7 @@ use App\Http\Controllers\ClassController;
 use App\Http\Controllers\CounselingController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DisciplineController;
+use App\Http\Controllers\ExecutiveDashboardController;
 use App\Http\Controllers\FeeTypeController;
 use App\Http\Controllers\FinanceReportController;
 use App\Http\Controllers\ForcePasswordController;
@@ -100,6 +101,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware('role:operator,kepala_sekolah')->group(function () {
         Route::get('reports/management', [ManagementReportController::class, 'index'])->name('reports.management');
         Route::get('reports/management/export', [ManagementReportController::class, 'export'])->name('reports.management.export');
+        Route::get('reports/eksekutif', [ExecutiveDashboardController::class, 'index'])->name('reports.executive');
     });
 
     Route::middleware('permission:students.view')->get('students', [StudentController::class, 'index'])->name('students.index');

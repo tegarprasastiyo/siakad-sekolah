@@ -29,9 +29,9 @@ use Inertia\Response;
 class HomeroomController extends Controller
 {
     /** WK-03: ambang siswa berisiko. */
-    private const ABSENCE_THRESHOLD = 3;
+    public const ABSENCE_THRESHOLD = 3;
 
-    private const BELOW_KKM_THRESHOLD = 3;
+    public const BELOW_KKM_THRESHOLD = 3;
 
     public function index(Request $request): Response
     {
