@@ -84,6 +84,12 @@ class RolePermissionSeeder extends Seeder
         'payments.verify' => ['payments', 'Memverifikasi Bukti Transfer', ['bendahara']],
         'finance_reports.view' => ['finance_reports', 'Melihat Laporan Keuangan', ['bendahara', 'kepala_sekolah']],
         'pmb.convert' => ['pmb', 'Menjadikan Pendaftar Diterima sebagai Siswa', ['operator']],
+        'staff_attendance.self' => ['staff_attendance', 'Presensi Mandiri GTK', [
+            'kepala_sekolah', 'operator', 'guru', 'wali_kelas', 'bk', 'bendahara',
+            'tata_usaha', 'kepegawaian', 'bkk', 'waka',
+        ]],
+        'staff_attendance.view' => ['staff_attendance', 'Melihat Rekap Presensi GTK', ['kepegawaian', 'kepala_sekolah']],
+        'staff_attendance.manage' => ['staff_attendance', 'Mencatat Izin/Sakit/Dinas GTK', ['kepegawaian']],
     ];
 
     private const ACTION_LABELS = [

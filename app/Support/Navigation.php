@@ -81,6 +81,13 @@ class Navigation
                 ],
             ],
             [
+                'label' => 'Kepegawaian',
+                'items' => [
+                    ['key' => 'staff-attendance', 'title' => 'Presensi Saya', 'href' => '/presensi-gtk', 'permission' => 'staff_attendance.self'],
+                    ['key' => 'staff-attendance-recap', 'title' => 'Rekap Presensi GTK', 'href' => '/presensi-gtk/rekap', 'permission' => 'staff_attendance.view'],
+                ],
+            ],
+            [
                 'label' => 'Keuangan',
                 'items' => [
                     ['key' => 'invoices', 'title' => 'Tagihan Siswa', 'href' => '/keuangan/tagihan', 'permission' => 'invoices.view'],

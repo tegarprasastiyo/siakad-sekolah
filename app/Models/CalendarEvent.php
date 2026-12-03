@@ -48,7 +48,8 @@ class CalendarEvent extends Model
     /** @param  Builder<CalendarEvent>  $query */
     public function scopeOverlapping(Builder $query, string $from, string $to): void
     {
-        $query->where('start_date', '<=', $to)->where('end_date', '>=', $from);
+        // whereDate: cocok untuk kolom DATE di MySQL maupun teks tanggal-jam di SQLite.
+        $query->whereDate('start_date', '<=', $to)->whereDate('end_date', '>=', $from);
     }
 
     /** KAL-03: tanggal ini libur bagi seluruh sekolah atau bagi kelas tersebut. */
@@ -61,5 +62,32 @@ class CalendarEvent extends Model
                 ->where('audience_type', 'all')
                 ->orWhere(fn (Builder $inner) => $inner->where('audience_type', 'class')->where('class_id', $classId)))
             ->exists();
+    }
+
+    /**
+     * Tanggal libur seluruh sekolah dalam rentang (untuk hari kerja GTK).
+     *
+     * @return array<int, string>
+     */
+    public static function schoolHolidays(string $from, string $to): array
+    {
+        $dates = [];
+
+        self::query()
+            ->where('category', 'libur')
+            ->where('audience_type', 'all')
+            ->overlapping($from, $to)
+            ->get(['start_date', 'end_date'])
+            ->each(function (CalendarEvent $event) use (&$dates, $from, $to) {
+                $day = max($event->start_date->toDateString(), $from);
+                $last = min($event->end_date->toDateString(), $to);
+
+                while ($day <= $last) {
+                    $dates[$day] = true;
+                    $day = date('Y-m-d', strtotime($day.' +1 day'));
+                }
+            });
+
+        return array_keys($dates);
     }
 }

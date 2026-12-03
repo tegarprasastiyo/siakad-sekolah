@@ -41,6 +41,7 @@ use App\Http\Controllers\ReportCardController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\SchoolLetterController;
 use App\Http\Controllers\SchoolSettingController;
+use App\Http\Controllers\StaffAttendanceController;
 use App\Http\Controllers\StaffController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\StudentNoteController;
@@ -189,6 +190,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware('permission:violation_types.create')->post('bk/jenis-pelanggaran', [ViolationTypeController::class, 'store'])->name('violation-types.store');
     Route::middleware('permission:violation_types.update')->put('bk/jenis-pelanggaran/{violationType}', [ViolationTypeController::class, 'update'])->name('violation-types.update');
     Route::middleware('permission:violation_types.delete')->delete('bk/jenis-pelanggaran/{violationType}', [ViolationTypeController::class, 'destroy'])->name('violation-types.destroy');
+
+    // Presensi GTK (AK-03)
+    Route::middleware('permission:staff_attendance.self')->get('presensi-gtk', [StaffAttendanceController::class, 'index'])->name('staff-attendance.index');
+    Route::middleware(['permission:staff_attendance.self', 'throttle:10,1'])->post('presensi-gtk/masuk', [StaffAttendanceController::class, 'checkIn'])->name('staff-attendance.check-in');
+    Route::middleware(['permission:staff_attendance.self', 'throttle:10,1'])->post('presensi-gtk/pulang', [StaffAttendanceController::class, 'checkOut'])->name('staff-attendance.check-out');
+    Route::middleware('permission:staff_attendance.view')->get('presensi-gtk/rekap', [StaffAttendanceController::class, 'recap'])->name('staff-attendance.recap');
+    Route::middleware(['permission:staff_attendance.view', 'throttle:10,1'])->get('presensi-gtk/rekap/ekspor', [StaffAttendanceController::class, 'export'])->name('staff-attendance.export');
+    Route::middleware('permission:staff_attendance.manage')->post('presensi-gtk/catat', [StaffAttendanceController::class, 'record'])->name('staff-attendance.record');
 
     // Keuangan (KEU-01..06)
     Route::middleware('permission:fee_types.view')->get('keuangan/jenis-biaya', [FeeTypeController::class, 'index'])->name('fee-types.index');
