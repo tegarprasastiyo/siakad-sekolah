@@ -34,8 +34,10 @@ use App\Http\Controllers\MajorController;
 use App\Http\Controllers\ManagementReportController;
 use App\Http\Controllers\MaterialController;
 use App\Http\Controllers\MessageController;
+use App\Http\Controllers\MidtransNotificationController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\OnlinePaymentController;
 use App\Http\Controllers\OrganizationStructureController;
 use App\Http\Controllers\ParentInvoiceController;
 use App\Http\Controllers\ParentPortalController;
@@ -63,6 +65,7 @@ use App\Http\Controllers\TeacherController;
 use App\Http\Controllers\TeachingJournalController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ViolationTypeController;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [LandingController::class, 'index'])->name('home');
@@ -82,6 +85,12 @@ Route::get('kwitansi/{payment}/verifikasi', [PaymentController::class, 'verify']
 Route::get('surat/{letter}/verifikasi', [SchoolLetterController::class, 'verify'])
     ->middleware(['signed', 'throttle:30,1'])
     ->name('letters.verify');
+
+// KU-09: webhook Midtrans. Tanpa sesi/CSRF; keaslian dicek lewat signature_key di controller.
+Route::post('midtrans/notifikasi', MidtransNotificationController::class)
+    ->withoutMiddleware([ValidateCsrfToken::class])
+    ->middleware('throttle:120,1')
+    ->name('midtrans.notification');
 
 Route::prefix('pmb')->name('pmb.')->group(function () {
     Route::get('/', [PmbController::class, 'index'])->name('landing');
@@ -246,6 +255,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware(['permission:finance_reports.view', 'throttle:10,1'])->get('keuangan/laporan/ekspor', [FinanceReportController::class, 'export'])->name('finance-reports.export');
     Route::middleware('permission:parent_portal.view')->get('anak-saya/tagihan', [ParentInvoiceController::class, 'index'])->name('parent.invoices');
     Route::middleware(['permission:parent_portal.view', 'throttle:10,1'])->post('anak-saya/tagihan/{invoice}/bayar', [ParentInvoiceController::class, 'store'])->name('parent.invoices.pay');
+    Route::middleware(['permission:parent_portal.view', 'throttle:10,1'])->post('anak-saya/tagihan/{invoice}/bayar-online', [OnlinePaymentController::class, 'store'])->name('parent.invoices.pay-online');
 
     Route::middleware('permission:users.view')->get('users', [UserController::class, 'index'])->name('users.index');
     Route::middleware('permission:users.create')->post('users', [UserController::class, 'store'])->name('users.store');

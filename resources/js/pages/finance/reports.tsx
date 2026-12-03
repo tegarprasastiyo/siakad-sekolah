@@ -21,6 +21,7 @@ type Props = {
         count: number;
         tunai: number;
         transfer: number;
+        online: number;
         by_fee: { name: string; total: number; count: number }[];
     };
     arrears: {
@@ -133,8 +134,9 @@ export default function FinanceReports({ range, received, arrears }: Props) {
                     />
                     <StatCard
                         icon={Landmark}
-                        label="Transfer"
-                        value={rupiah(received.transfer)}
+                        label="Non-tunai"
+                        value={rupiah(received.transfer + received.online)}
+                        hint={`Transfer ${rupiah(received.transfer)} · Online ${rupiah(received.online)}`}
                     />
                     <StatCard
                         icon={Receipt}

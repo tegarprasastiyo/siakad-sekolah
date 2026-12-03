@@ -20,7 +20,7 @@ type Props = {
     receipt: {
         number: string;
         amount: number;
-        method: 'tunai' | 'transfer';
+        method: 'tunai' | 'transfer' | 'online';
         paid_on: string;
         verified_at: string | null;
         treasurer: string | null;
@@ -55,7 +55,14 @@ export default function ReceiptPrint({ backUrl, school, receipt }: Props) {
             `${receipt.invoice_title ?? '—'} (${receipt.invoice_number ?? '—'})`,
         ],
         ['Jumlah', rupiah(receipt.amount)],
-        ['Metode', receipt.method === 'tunai' ? 'Tunai' : 'Transfer bank'],
+        [
+            'Metode',
+            {
+                tunai: 'Tunai',
+                transfer: 'Transfer bank',
+                online: 'Pembayaran online',
+            }[receipt.method],
+        ],
         ['Tanggal bayar', longDate(receipt.paid_on)],
         [
             'Sisa tagihan',

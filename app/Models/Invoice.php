@@ -66,6 +66,11 @@ class Invoice extends Model
         return $this->belongsTo(AcademicYear::class);
     }
 
+    public function onlinePayments(): HasMany
+    {
+        return $this->hasMany(OnlinePayment::class);
+    }
+
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class);

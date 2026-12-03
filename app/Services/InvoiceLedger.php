@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\FeeType;
 use App\Models\Invoice;
+use App\Models\OnlinePayment;
 use App\Models\Payment;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -122,6 +123,54 @@ final class InvoiceLedger
 
             throw $exception;
         }
+    }
+
+    /**
+     * Pembayaran online yang sudah settlement di payment gateway. Idempoten per pesanan:
+     * notifikasi berulang tidak membuat pembayaran ganda. Bila tagihan sudah lunas/batal atau
+     * nominal melebihi sisa, uang tidak dibukukan ke tagihan dan pesanan ditandai untuk ditinjau.
+     *
+     * @return Payment|null pembayaran yang baru dibukukan, atau null bila sudah pernah/perlu ditinjau
+     */
+    public function recordGateway(OnlinePayment $order, string $paymentType, ?string $transactionId): ?Payment
+    {
+        return DB::transaction(function () use ($order, $paymentType, $transactionId) {
+            $invoice = Invoice::whereKey($order->invoice_id)->lockForUpdate()->firstOrFail();
+            $order = OnlinePayment::whereKey($order->id)->lockForUpdate()->firstOrFail();
+
+            if ($order->status === 'settlement') {
+                return null;
+            }
+
+            $order->forceFill([
+                'status' => 'settlement',
+                'gateway_status' => 'settlement',
+                'payment_type' => mb_substr($paymentType, 0, 50),
+                'transaction_id' => $transactionId ? mb_substr($transactionId, 0, 100) : null,
+                'settled_at' => now(),
+            ]);
+
+            if (in_array($invoice->status, ['lunas', 'batal'], true) || $order->amount > $invoice->remaining()) {
+                $order->forceFill(['needs_review' => true])->save();
+
+                return null;
+            }
+
+            $payment = new Payment([
+                'invoice_id' => $invoice->id,
+                'amount' => $order->amount,
+                'method' => 'online',
+                'paid_on' => now()->toDateString(),
+                'payer_note' => mb_substr('Midtrans '.$paymentType.($transactionId ? ' #'.$transactionId : ''), 0, 255),
+                'submitted_by' => $order->requested_by,
+            ]);
+            $payment->forceFill(['status' => 'diterima', 'verified_at' => now()])->save();
+
+            $order->forceFill(['payment_id' => $payment->id])->save();
+            $this->refresh($invoice);
+
+            return $payment;
+        });
     }
 
     public function accept(Payment $payment, User $user): void

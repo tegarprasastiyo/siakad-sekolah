@@ -28,6 +28,28 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    /*
+    | Notifikasi WhatsApp (KOM-01). Mati selama FONNTE_TOKEN kosong; WHATSAPP_DRIVER=log
+    | menulis pesan ke log saja untuk uji coba tanpa mengirim.
+    */
+    'whatsapp' => [
+        'driver' => env('WHATSAPP_DRIVER', env('FONNTE_TOKEN') ? 'fonnte' : 'off'),
+    ],
+
+    'fonnte' => [
+        'token' => env('FONNTE_TOKEN'),
+        'endpoint' => env('FONNTE_ENDPOINT', 'https://api.fonnte.com/send'),
+    ],
+
+    /*
+    | Payment gateway Midtrans Snap (KU-09). Mati selama MIDTRANS_SERVER_KEY kosong.
+    */
+    'midtrans' => [
+        'server_key' => env('MIDTRANS_SERVER_KEY'),
+        'client_key' => env('MIDTRANS_CLIENT_KEY'),
+        'is_production' => (bool) env('MIDTRANS_IS_PRODUCTION', false),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

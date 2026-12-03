@@ -3,12 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\Invoice;
+use App\Models\OnlinePayment;
 use App\Models\Payment;
 use App\Models\Student;
 use App\Models\User;
 use App\Notifications\FinanceNotice;
 use App\Services\ActivityLogger;
 use App\Services\InvoiceLedger;
+use App\Services\Payments\MidtransGateway;
 use App\Support\GuardianScope;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,7 +24,10 @@ use Inertia\Response;
  */
 class ParentInvoiceController extends Controller
 {
-    public function __construct(private InvoiceLedger $ledger) {}
+    public function __construct(
+        private InvoiceLedger $ledger,
+        private MidtransGateway $gateway,
+    ) {}
 
     public function index(Request $request): Response
     {
@@ -39,7 +44,10 @@ class ParentInvoiceController extends Controller
         /** @var Student|null $child */
         $child = $requested > 0 ? $children->firstWhere('id', $requested) : $children->first();
 
-        $invoices = $child === null ? collect() : Invoice::with(['payments' => fn ($query) => $query->orderByDesc('id')])
+        $invoices = $child === null ? collect() : Invoice::with([
+            'payments' => fn ($query) => $query->orderByDesc('id'),
+            'onlinePayments' => fn ($query) => $query->where('status', 'pending')->where('expires_at', '>', now())->whereNotNull('redirect_url')->latest('id'),
+        ])
             ->where('student_id', $child->id)
             ->where('status', '!=', 'batal')
             ->orderByRaw("CASE status WHEN 'lunas' THEN 1 ELSE 0 END")
@@ -53,6 +61,7 @@ class ParentInvoiceController extends Controller
                 'class_name' => $student->schoolClass?->name,
             ])->values(),
             'child' => $child ? ['id' => $child->id, 'name' => $child->name, 'class_name' => $child->schoolClass?->name] : null,
+            'online_enabled' => $this->gateway->enabled(),
             'outstanding' => $invoices->sum(fn (Invoice $invoice) => $invoice->remaining()),
             'invoices' => $invoices->map(fn (Invoice $invoice) => [
                 'id' => $invoice->id,
@@ -68,6 +77,9 @@ class ParentInvoiceController extends Controller
                 'status_label' => $invoice->statusLabel(),
                 'overdue' => $invoice->isOverdue(),
                 'payments' => $invoice->payments->map(fn (Payment $payment) => PaymentController::present($payment))->values(),
+                'online' => ($open = $invoice->onlinePayments->first()) instanceof OnlinePayment
+                    ? ['amount' => $open->amount, 'expires_at' => $open->expires_at->toDateTimeString()]
+                    : null,
             ])->values(),
         ]);
     }

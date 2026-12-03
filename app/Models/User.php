@@ -83,6 +83,12 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         return $this->hasOne(Guardian::class);
     }
 
+    /** Nomor WhatsApp penerima notifikasi: nomor HP wali (orang tua) yang tercatat di data wali. */
+    public function routeNotificationForWhatsApp(): ?string
+    {
+        return $this->guardian?->phone;
+    }
+
     public function permissions(): Collection
     {
         return Permission::whereIn('permissions.id', function ($query) {

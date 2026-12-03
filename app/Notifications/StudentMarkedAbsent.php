@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\Student;
+use App\Notifications\Concerns\SendsWhatsApp;
 use Carbon\CarbonInterface;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -13,6 +14,8 @@ use Illuminate\Notifications\Notification;
  */
 class StudentMarkedAbsent extends Notification
 {
+    use SendsWhatsApp;
+
     public function __construct(
         public Student $student,
         public CarbonInterface $date,
@@ -32,7 +35,16 @@ class StudentMarkedAbsent extends Notification
             $channels[] = 'mail';
         }
 
+        if ($this->canWhatsApp($notifiable)) {
+            $channels[] = 'whatsapp';
+        }
+
         return $channels;
+    }
+
+    public function toWhatsApp(object $notifiable): string
+    {
+        return $this->whatsAppText('Ketidakhadiran tanpa keterangan', $this->body().' Bila ada keterangan (sakit/izin), mohon hubungi wali kelas.', $this->link());
     }
 
     public function toMail(object $notifiable): MailMessage

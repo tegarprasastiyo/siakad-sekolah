@@ -10,6 +10,6 @@ class FinanceNotice extends PortalNotice
 {
     public function __construct(string $title, string $body, string $link, bool $mail = true)
     {
-        parent::__construct($title, $body, $link, $mail, 'keuangan');
+        parent::__construct($title, $body, $link, $mail, 'keuangan', whatsapp: true);
     }
 }

@@ -1,7 +1,7 @@
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 import { useState } from 'react';
-import { Upload } from 'lucide-react';
+import { CreditCard, Upload } from 'lucide-react';
 import {
     formatDate,
     invoiceStatusVariant,
@@ -47,11 +47,13 @@ type Invoice = {
     status_label: string;
     overdue: boolean;
     payments: PaymentRow[];
+    online: { amount: number; expires_at: string } | null;
 };
 
 type Props = {
     children: Child[];
     child: Child | null;
+    online_enabled: boolean;
     outstanding: number;
     invoices: Invoice[];
 };
@@ -189,10 +191,37 @@ function UploadDialog({
 export default function ParentInvoices({
     children,
     child,
+    online_enabled,
     outstanding,
     invoices,
 }: Props) {
     const [paying, setPaying] = useState<Invoice | null>(null);
+    const [payingOnline, setPayingOnline] = useState<number | null>(null);
+    const [onlineError, setOnlineError] = useState<{
+        id: number;
+        message: string;
+    } | null>(null);
+
+    const payOnline = (invoice: Invoice) =>
+        router.post(
+            `/anak-saya/tagihan/${invoice.id}/bayar-online`,
+            {},
+            {
+                preserveScroll: true,
+                onStart: () => {
+                    setPayingOnline(invoice.id);
+                    setOnlineError(null);
+                },
+                onFinish: () => setPayingOnline(null),
+                onError: (errors) =>
+                    setOnlineError({
+                        id: invoice.id,
+                        message:
+                            errors.invoice ??
+                            'Pembayaran online belum bisa dibuat.',
+                    }),
+            },
+        );
 
     return (
         <>
@@ -276,7 +305,30 @@ export default function ParentInvoices({
                                                 menunggu verifikasi
                                             </Badge>
                                         )}
+                                        {invoice.online && (
+                                            <Badge variant="outline">
+                                                Bayar online{' '}
+                                                {rupiah(invoice.online.amount)}{' '}
+                                                sebelum{' '}
+                                                {new Date(
+                                                    invoice.online.expires_at.replace(
+                                                        ' ',
+                                                        'T',
+                                                    ),
+                                                ).toLocaleString('id-ID', {
+                                                    day: 'numeric',
+                                                    month: 'short',
+                                                    hour: '2-digit',
+                                                    minute: '2-digit',
+                                                })}
+                                            </Badge>
+                                        )}
                                     </div>
+                                    {onlineError?.id === invoice.id && (
+                                        <p className="mt-2 text-sm text-red-600 dark:text-red-400">
+                                            {onlineError.message}
+                                        </p>
+                                    )}
                                 </div>
                                 <div className="flex items-center gap-3 sm:flex-col sm:items-end">
                                     <div className="text-right">
@@ -292,13 +344,41 @@ export default function ParentInvoices({
                                         </div>
                                     </div>
                                     {payable > 0 && (
-                                        <Button
-                                            size="sm"
-                                            onClick={() => setPaying(invoice)}
-                                        >
-                                            <Upload className="size-4" />
-                                            Kirim bukti transfer
-                                        </Button>
+                                        <div className="flex flex-wrap gap-2 sm:justify-end">
+                                            {online_enabled && (
+                                                <Button
+                                                    size="sm"
+                                                    disabled={
+                                                        payingOnline ===
+                                                        invoice.id
+                                                    }
+                                                    onClick={() =>
+                                                        payOnline(invoice)
+                                                    }
+                                                >
+                                                    <CreditCard className="size-4" />
+                                                    {payingOnline === invoice.id
+                                                        ? 'Membuka…'
+                                                        : invoice.online
+                                                          ? 'Lanjutkan bayar online'
+                                                          : 'Bayar online'}
+                                                </Button>
+                                            )}
+                                            <Button
+                                                size="sm"
+                                                variant={
+                                                    online_enabled
+                                                        ? 'outline'
+                                                        : 'default'
+                                                }
+                                                onClick={() =>
+                                                    setPaying(invoice)
+                                                }
+                                            >
+                                                <Upload className="size-4" />
+                                                Kirim bukti transfer
+                                            </Button>
+                                        </div>
                                     )}
                                 </div>
                             </CardHeader>

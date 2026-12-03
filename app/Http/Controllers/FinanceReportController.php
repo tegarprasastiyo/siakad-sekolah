@@ -86,6 +86,7 @@ class FinanceReportController extends Controller
                 'count' => (int) $byFee->sum('count'),
                 'tunai' => (int) ($byMethod['tunai'] ?? 0),
                 'transfer' => (int) ($byMethod['transfer'] ?? 0),
+                'online' => (int) ($byMethod['online'] ?? 0),
                 'by_fee' => $byFee->values(),
             ],
             'arrears' => [

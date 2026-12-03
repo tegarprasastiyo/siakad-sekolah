@@ -31,7 +31,7 @@ export const invoiceStatusVariant: Record<
 export type PaymentRow = {
     id: number;
     amount: number;
-    method: 'tunai' | 'transfer';
+    method: 'tunai' | 'transfer' | 'online';
     paid_on: string;
     status: 'menunggu' | 'diterima' | 'ditolak';
     status_label: string;
