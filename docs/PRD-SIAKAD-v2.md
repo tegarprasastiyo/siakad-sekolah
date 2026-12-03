@@ -102,7 +102,7 @@ Diukur 1 semester setelah go-live penuh.
 
 Legenda status: ✅ Selesai · 🟡 Sebagian · ⬜ Belum. Prioritas: **P0** wajib sebelum go-live penuh · **P1** semester berjalan · **P2** berikutnya.
 
-_Status diperbarui 3 Desember 2026, setelah rilis R1–R4 selesai dikerjakan. Sisa: dashboard per role (P1) dan seluruh R5 (P2)._
+_Status diperbarui 3 Desember 2026, setelah rilis R1–R5 selesai dikerjakan. Sisa: dashboard per role (P1). WhatsApp dan payment gateway sudah dibangun tetapi baru aktif setelah token/kunci diisi di `.env`._
 
 | #  | Modul                                   | Status | Prioritas sisa | Catatan                                                   |
 | -- | --------------------------------------- | ------ | -------------- | --------------------------------------------------------- |
@@ -114,10 +114,10 @@ _Status diperbarui 3 Desember 2026, setelah rilis R1–R4 selesai dikerjakan. Si
 | 6  | Rombongan belajar & pembelajaran        | ✅     | —              | Reguler, ekskul, praktik, mata pilihan, wali              |
 | 7  | Akademik: jadwal, presensi siswa, materi, tugas, pengumpulan, nilai, jurnal | ✅ | — |                                                           |
 | 8  | Ruang Belajar (LMS)                     | ✅     | —              | Beranda belajar, tugas saya, materi                       |
-| 9  | Kuis / ujian daring                     | ⬜     | P2             |                                                           |
+| 9  | Kuis / ujian daring                     | ✅     | —              | PG & isian singkat, batas waktu server, koreksi isian, kirim ke nilai |
 | 10 | Rapor (rekap nilai akhir & cetak)       | ✅     | —              | Nilai angka + deskripsi, cetak, kenaikan kelas            |
 | 11 | Presensi guru/tendik                    | ✅     | —              | Absen mandiri masuk/pulang, input petugas, rekap & CSV    |
-| 12 | Komunikasi: pengumuman, notifikasi, pesan | ✅   | —              | Notifikasi in-app + email opsional; pengingat tugas H-1   |
+| 12 | Komunikasi: pengumuman, notifikasi, pesan | ✅   | —              | In-app + email; WhatsApp (Fonnte) untuk alpa & keuangan, aktif bila `FONNTE_TOKEN` diisi |
 | 13 | Berita & editor website sekolah         | ✅     | —              | Landing ID/EN, media, berita publik                       |
 | 14 | PMB online                              | ✅     | —              | Formulir, berkas privat, QR bukti, kuota, brosur          |
 | 15 | Surat masuk/keluar & surat digital      | ✅     | —              | Template surat, kop, cetak, lampiran                      |
@@ -125,15 +125,16 @@ _Status diperbarui 3 Desember 2026, setelah rilis R1–R4 selesai dikerjakan. Si
 | 17 | Portal orang tua                        | ✅     | —              | Halaman Anak Saya, tagihan, notifikasi alpa               |
 | 18 | Monitoring wali kelas                   | ✅     | —              | Rekap kelas, siswa berisiko, catatan, pesan massal        |
 | 19 | BK & kedisiplinan                       | ✅     | —              | Konseling rahasia, jenis pelanggaran, poin; template surat panggilan BK-04 belum |
-| 20 | Keuangan (SPP/tagihan/pembayaran)       | ✅     | —              | Tagihan, bukti transfer, verifikasi, kwitansi QR, laporan, pengingat |
+| 20 | Keuangan (SPP/tagihan/pembayaran)       | ✅     | —              | Tagihan, bukti transfer, verifikasi, kwitansi QR, laporan, pengingat; bayar online Midtrans (VA/QRIS) aktif bila kunci diisi |
 | 21 | Kalender akademik                       | ✅     | —              | Agenda, libur, tenggat tugas & tagihan                    |
 | 22 | Layanan siswa (pengajuan surat/dokumen) | ✅     | —              | Pengajuan, antrean TU, surat digital tertaut, verifikasi QR |
-| 23 | Pusat dokumen                           | ⬜     | P2             |                                                           |
+| 23 | Pusat dokumen                           | ✅     | —              | Audiens GTK/semua/per peran, berkas privat, pratinjau PDF/gambar |
 | 24 | Laporan manajemen / executive dashboard | ✅     | —              | Dashboard eksekutif LM-01..04 + laporan CSV               |
-| 25 | BKK (karier, PKL, alumni)               | 🟡     | P2             | Role ada; fitur belum                                     |
-| 26 | Sarpras / inventaris                    | ⬜     | P2             |                                                           |
+| 25 | BKK (karier, PKL, alumni)               | ✅     | —              | Mitra industri, penempatan PKL, penelusuran alumni & keterserapan |
+| 26 | Sarpras / inventaris                    | ✅     | —              | Ruang, inventaris, laporan kerusakan GTK & status perbaikan |
 | 27 | Audit log                               | ✅     | —              |                                                           |
 | 28 | Backup terjadwal                        | ✅     | —              | Perintah & jadwal ada; `BACKUP_DISK` + cron server wajib diatur |
+| 29 | PWA                                     | ✅     | —              | Bisa dipasang; halaman offline; hanya aset statis di-cache |
 
 ---
 
@@ -283,6 +284,11 @@ Pengumuman (audiens semua/role/kelas, fan-out notifikasi), notifikasi in-app + e
 pesan internal. **KOM-01 (P2):** notifikasi WhatsApp lewat penyedia resmi (WhatsApp
 Business API) untuk alpa, tagihan, dan pengumuman penting.
 
+> **Catatan implementasi:** atas keputusan sekolah, KOM-01 memakai **Fonnte** (gateway berbasis
+> WhatsApp perangkat, bukan WhatsApp Business API resmi). Konsekuensinya: nomor pengirim bisa
+> dibatasi/diblokir WhatsApp bila volume tinggi, jadi pakai nomor khusus sekolah. Driver bisa
+> diganti ke penyedia WABA resmi lewat `WhatsAppGateway` tanpa mengubah notifikasi.
+
 ### 7.11 Kalender Akademik — ✅
 
 **KAL-01:** agenda sekolah (libur, ujian, rapat, kegiatan) dengan audiens seperti
@@ -318,7 +324,7 @@ Sudah ada: laporan periode + ekspor CSV (presensi, nilai per kelas, siswa per ju
 (siswa berisiko, lihat WK-03) agregat sekolah. **LM-03:** rekap kinerja guru —
 kelengkapan presensi & jurnal per guru. **LM-04:** ringkasan keuangan setelah Fase 5.
 
-### 7.15 BKK, Sarpras, Pusat Dokumen — ⬜ P2
+### 7.15 BKK, Sarpras, Pusat Dokumen — ✅
 
 - **BKK:** data alumni & penelusuran keterserapan kerja, mitra industri, penempatan PKL.
 - **Sarpras:** data ruang & inventaris, kondisi, laporan kerusakan oleh guru, status perbaikan.
@@ -415,7 +421,7 @@ tabel transaksi punya `created_by`; data akademik selalu terikat `academic_year_
 | **R2 — Semester berjalan** (P1) | Rapor (AK-01/02), Wali kelas, BK & kedisiplinan, Kalender, Kenaikan kelas (MD-03), impor Dapodik via web | Rapor semester ganjil tercetak dari sistem |
 | **R3 — Keuangan** (P1)   | KU-01..08, tab tagihan di portal orang tua, laporan keuangan di dashboard pimpinan | 1 bulan SPP berjalan paralel dengan catatan manual tanpa selisih |
 | **R4 — Layanan & manajemen** (P1) | Layanan siswa, presensi GTK, executive dashboard (LM-01..04), PMB→siswa | Pengajuan surat aktif diproses ≤ 1 hari kerja |
-| **R5 — Pengembangan** (P2) | Kuis daring, BKK, sarpras, pusat dokumen, WhatsApp, payment gateway, PWA | — |
+| **R5 — Pengembangan** (P2) | Kuis daring, BKK, sarpras, pusat dokumen, WhatsApp, payment gateway, PWA | Token Fonnte & kunci Midtrans diisi; webhook Midtrans terdaftar; `queue:work` berjalan |
 
 Setiap rilis: uji di staging dengan salinan data anonim → pelatihan singkat per role → go-live di awal minggu.
 
