@@ -1,0 +1,125 @@
+import { Link, usePage } from '@inertiajs/react';
+import {
+    BookMarked,
+    BookOpen,
+    Building2,
+    CalendarClock,
+    CalendarRange,
+    ClipboardCheck,
+    ClipboardList,
+    Contact,
+    GraduationCap,
+    IdCard,
+    Layers,
+    LayoutGrid,
+    LibraryBig,
+    Mail,
+    Megaphone,
+    MessageSquare,
+    Newspaper,
+    NotebookPen,
+    Network,
+    Percent,
+    School,
+    ScrollText,
+    UserCog,
+    UserPlus,
+    Users,
+} from 'lucide-react';
+import AppLogo from '@/components/app-logo';
+import { NavFooter } from '@/components/nav-footer';
+import { NavMain } from '@/components/nav-main';
+import { NavUser } from '@/components/nav-user';
+import {
+    Sidebar,
+    SidebarContent,
+    SidebarFooter,
+    SidebarHeader,
+    SidebarMenu,
+    SidebarMenuButton,
+    SidebarMenuItem,
+} from '@/components/ui/sidebar';
+import { dashboard } from '@/routes';
+import type { LucideIcon } from 'lucide-react';
+import type { NavigationGroup } from '@/types';
+
+type NavigationPage = {
+    auth?: {
+        user?: {
+            navigation?: NavigationGroup[];
+        } | null;
+    };
+};
+
+const iconMap: Record<string, LucideIcon> = {
+    dashboard: LayoutGrid,
+    learn: GraduationCap,
+    'learn-tasks': ClipboardList,
+    'learn-materials': LibraryBig,
+    students: GraduationCap,
+    gtk: GraduationCap,
+    teachers: Users,
+    staff: Contact,
+    classes: School,
+    'study-groups': Layers,
+    majors: BookMarked,
+    subjects: BookOpen,
+    'academic-years': CalendarRange,
+    schedules: CalendarClock,
+    attendances: ClipboardCheck,
+    materials: LibraryBig,
+    assignments: ClipboardList,
+    grades: Percent,
+    journals: NotebookPen,
+    announcements: Megaphone,
+    news: Newspaper,
+    messages: MessageSquare,
+    users: UserCog,
+    'login-cards': IdCard,
+    pmb: UserPlus,
+    'school-settings': Building2,
+    'management-reports': ScrollText,
+    'organization-structure': Network,
+    letters: Mail,
+    'pmb-settings': CalendarRange,
+    logs: ScrollText,
+};
+
+const fallbackNav: NavigationGroup[] = [
+    {
+        label: 'Utama',
+        items: [{ key: 'dashboard', title: 'Dashboard', href: dashboard() }],
+    },
+];
+
+export function AppSidebar() {
+    const page = usePage<NavigationPage>();
+    const groups = page.props.auth?.user?.navigation?.length
+        ? page.props.auth.user.navigation
+        : fallbackNav;
+
+    return (
+        <Sidebar collapsible="icon" variant="inset">
+            <SidebarHeader>
+                <SidebarMenu>
+                    <SidebarMenuItem>
+                        <SidebarMenuButton size="lg" asChild>
+                            <Link href={dashboard()} prefetch>
+                                <AppLogo />
+                            </Link>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                </SidebarMenu>
+            </SidebarHeader>
+
+            <SidebarContent>
+                <NavMain groups={groups} iconMap={iconMap} />
+            </SidebarContent>
+
+            <SidebarFooter>
+                <NavFooter items={[]} className="mt-auto" />
+                <NavUser />
+            </SidebarFooter>
+        </Sidebar>
+    );
+}

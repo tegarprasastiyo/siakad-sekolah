@@ -1,0 +1,299 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\AcademicYear;
+use App\Models\ActivityLog;
+use App\Models\Announcement;
+use App\Models\Guardian;
+use App\Models\Major;
+use App\Models\SchoolClass;
+use App\Models\SchoolSetting;
+use App\Models\Staff;
+use App\Models\Student;
+use App\Models\StudyGroup;
+use App\Models\Subject;
+use App\Models\Teacher;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class DashboardController extends Controller
+{
+    public function index(Request $request): Response
+    {
+        $user = $request->user();
+        $roles = $user->roleNames();
+
+        $canSeeMasters = $user->hasAnyRole(['kepala_sekolah', 'operator', 'tata_usaha']);
+        $academicYear = AcademicYear::active()->first();
+
+        $classesQuery = SchoolClass::query();
+        $studyGroupsQuery = StudyGroup::active();
+
+        if ($academicYear !== null) {
+            $classesQuery->where('academic_year_id', $academicYear->id);
+            $studyGroupsQuery->where('academic_year_id', $academicYear->id);
+        }
+
+        $stats = $canSeeMasters ? [
+            ['label' => 'Siswa Aktif', 'value' => Student::active()->count(), 'key' => 'students'],
+            ['label' => 'Guru Aktif', 'value' => Teacher::active()->count(), 'key' => 'teachers'],
+            ['label' => 'Kelas', 'value' => (clone $classesQuery)->count(), 'key' => 'classes'],
+            ['label' => 'Jurusan', 'value' => Major::count(), 'key' => 'majors'],
+        ] : [];
+
+        if ($user->hasPermissionTo('users.view')) {
+            $stats[] = ['label' => 'Pengguna', 'value' => User::count(), 'key' => 'users'];
+        }
+
+        $data = [
+            'canSeeMasters' => $canSeeMasters,
+            'stats' => $stats,
+            'roles' => $roles,
+            'roleLabels' => $user->roles->pluck('label')->values()->all(),
+            'academicYear' => $academicYear ? [
+                'name' => $academicYear->name,
+                'semester' => $academicYear->semester,
+            ] : null,
+            'quickActions' => $this->quickActions($user),
+            'appInfo' => $this->appInfo($academicYear),
+        ];
+
+        if ($canSeeMasters) {
+            $data['adminStats'] = $this->adminStats($classesQuery, $studyGroupsQuery);
+            $data['schoolProfile'] = $this->schoolProfile();
+            $data['dataSummary'] = $this->dataSummary();
+            $data['majorSummary'] = $this->majorSummary($academicYear);
+            $data['quickLinks'] = $this->quickLinks($user);
+        }
+
+        if ($user->hasPermissionTo('announcements.view')) {
+            $data['latestAnnouncement'] = $this->latestAnnouncement($user);
+        }
+
+        if ($user->hasPermissionTo('logs.view')) {
+            $data['recentLogs'] = ActivityLog::with('user')->latest()->limit(8)->get()
+                ->map(fn (ActivityLog $log) => [
+                    'id' => $log->id,
+                    'user' => $log->user?->name ?? 'Sistem',
+                    'description' => $log->description,
+                    'module' => $log->module,
+                    'created_at' => $log->created_at?->diffForHumans(),
+                ]);
+        }
+
+        if ($user->hasAnyRole(['guru', 'operator'])) {
+            $data['masters'] = [
+                'students' => Student::count(),
+                'teachers' => Teacher::count(),
+                'staff' => Staff::count(),
+                'guardians' => Guardian::count(),
+                'subjects' => Subject::count(),
+            ];
+        }
+
+        return Inertia::render('dashboard', $data);
+    }
+
+    /**
+     * @return array<int, array{label: string, value: int, key: string, color: string}>
+     */
+    private function adminStats(Builder $classesQuery, Builder $studyGroupsQuery): array
+    {
+        return [
+            ['label' => 'Jumlah Kelas', 'value' => (clone $classesQuery)->count(), 'key' => 'classes', 'color' => 'purple'],
+            ['label' => 'Guru Aktif', 'value' => Teacher::active()->count(), 'key' => 'teachers', 'color' => 'blue'],
+            ['label' => 'Jumlah Tendik', 'value' => Staff::count(), 'key' => 'staff', 'color' => 'orange'],
+            ['label' => 'Siswa Aktif', 'value' => Student::active()->count(), 'key' => 'students', 'color' => 'green'],
+            ['label' => 'Rombel Aktif', 'value' => (clone $studyGroupsQuery)->count(), 'key' => 'studyGroups', 'color' => 'pink'],
+        ];
+    }
+
+    /**
+     * @return array<int, array{label: string, value: string}>
+     */
+    private function schoolProfile(): array
+    {
+        $setting = SchoolSetting::current();
+
+        return [
+            ['label' => 'NPSN', 'value' => $setting->npsn ?? '-'],
+            ['label' => 'Bentuk Pendidikan', 'value' => Str::startsWith($setting->school_name, 'SMK') ? 'SMK' : '-'],
+            ['label' => 'Status', 'value' => Str::startsWith($setting->school_name, 'SMKS') ? 'Swasta' : 'Negeri'],
+            ['label' => 'Alamat', 'value' => $setting->address ?? '-'],
+            ['label' => 'Kota/Kabupaten', 'value' => $setting->city ?? '-'],
+            ['label' => 'Kepala Sekolah', 'value' => $setting->headmaster ?? '-'],
+            ['label' => 'Telepon', 'value' => $setting->phone ?? '-'],
+            ['label' => 'Email', 'value' => $setting->email ?? '-'],
+            ['label' => 'Website', 'value' => $setting->website ?? '-'],
+        ];
+    }
+
+    /**
+     * @return array<int, array{label: string, total: int, active: int, inactive: int}>
+     */
+    private function dataSummary(): array
+    {
+        return [
+            $this->summaryRow('Peserta Didik', Student::count(), Student::active()->count()),
+            $this->summaryRow('Guru', Teacher::count(), Teacher::active()->count()),
+            $this->summaryRow('Tendik', Staff::count(), Staff::where('status', 'aktif')->count()),
+            $this->summaryRow('Rombongan Belajar', StudyGroup::count(), StudyGroup::where('is_active', true)->count()),
+        ];
+    }
+
+    /**
+     * @return array{label: string, total: int, active: int, inactive: int}
+     */
+    private function summaryRow(string $label, int $total, int $active): array
+    {
+        return [
+            'label' => $label,
+            'total' => $total,
+            'active' => $active,
+            'inactive' => max(0, $total - $active),
+        ];
+    }
+
+    /**
+     * @return array{total: int, majors: int, items: array<int, array{name: string, count: int}>}
+     */
+    private function majorSummary(?AcademicYear $academicYear): array
+    {
+        $students = Student::active();
+
+        if ($academicYear !== null) {
+            $students->whereHas('schoolClass', fn ($query) => $query->where('academic_year_id', $academicYear->id));
+        }
+
+        $grouped = $students
+            ->with('schoolClass.major')
+            ->get()
+            ->groupBy(fn (Student $student) => $student->schoolClass?->major?->name ?? 'Tanpa Jurusan')
+            ->map(fn ($group) => $group->count())
+            ->sortDesc();
+
+        return [
+            'total' => $grouped->sum(),
+            'majors' => $grouped->count(),
+            'items' => $grouped->map(fn (int $count, string $name) => [
+                'name' => $name,
+                'count' => $count,
+            ])->values()->all(),
+        ];
+    }
+
+    /**
+     * @return array{title: string, body: string, audience: string, date: string|null, author: string|null}|null
+     */
+    private function latestAnnouncement(User $user): ?array
+    {
+        $query = Announcement::with(['creator', 'role', 'schoolClass'])
+            ->where(fn ($query) => $query
+                ->whereNull('published_at')
+                ->orWhere('published_at', '<=', now()->toDateString()));
+
+        if (! $user->hasPermissionTo('announcements.create')) {
+            $roleIds = $user->roles->pluck('id');
+            $studentClassIds = Student::where('user_id', $user->id)->pluck('class_id');
+            $guardianClassIds = Guardian::where('user_id', $user->id)->first()?->students()->pluck('class_id') ?? collect();
+            $visibleClassIds = $studentClassIds->merge($guardianClassIds)->unique()->values();
+
+            $query->where(function ($q) use ($roleIds, $visibleClassIds, $user): void {
+                $q->where('audience_type', Announcement::AUDIENCE_ALL)
+                    ->orWhere(fn ($sub) => $sub
+                        ->where('audience_type', Announcement::AUDIENCE_ROLE)
+                        ->whereIn('role_id', $roleIds))
+                    ->orWhere(fn ($sub) => $sub
+                        ->where('audience_type', Announcement::AUDIENCE_CLASS)
+                        ->whereIn('class_id', $visibleClassIds));
+
+                if ($user->student === null && $user->guardian === null) {
+                    $q->orWhere('created_by', $user->id);
+                }
+            });
+        }
+
+        $announcement = $query
+            ->latest('published_at')
+            ->latest('id')
+            ->first();
+
+        if ($announcement === null) {
+            return null;
+        }
+
+        return [
+            'title' => $announcement->title,
+            'body' => Str::limit(strip_tags($announcement->content), 220),
+            'audience' => $announcement->audienceLabel(),
+            'date' => ($announcement->published_at ?? $announcement->created_at)?->translatedFormat('d M Y'),
+            'author' => $announcement->creator?->name,
+        ];
+    }
+
+    /**
+     * @return array<int, array{label: string, value: string}>
+     */
+    private function appInfo(?AcademicYear $academicYear): array
+    {
+        return [
+            ['label' => 'Versi Aplikasi', 'value' => config('app.name')],
+            ['label' => 'Tahun Ajaran', 'value' => $academicYear?->name ?? 'Belum diatur'],
+            ['label' => 'Semester', 'value' => $academicYear ? Str::ucfirst($academicYear->semester) : '-'],
+            ['label' => 'Status Sistem', 'value' => 'Aktif'],
+            ['label' => 'Modul', 'value' => 'Akademik & Administrasi'],
+        ];
+    }
+
+    /**
+     * @return array<int, array{label: string, href: string, key: string}>
+     */
+    private function quickLinks(User $user): array
+    {
+        $links = [
+            ['permission' => 'teachers.view', 'label' => 'Data Guru', 'href' => '/teachers', 'key' => 'teachers'],
+            ['permission' => 'students.view', 'label' => 'Data Peserta Didik', 'href' => '/students', 'key' => 'students'],
+            ['permission' => 'study_groups.view', 'label' => 'Rombongan Belajar', 'href' => '/study-groups/reguler', 'key' => 'study-groups'],
+            ['permission' => 'grades.view', 'label' => 'Nilai & Rapor', 'href' => '/grades', 'key' => 'grades'],
+            ['permission' => 'users.view', 'label' => 'Wali Murid', 'href' => '/guardians', 'key' => 'guardians'],
+            ['permission' => 'logs.view', 'label' => 'Log Aktivitas', 'href' => '/logs', 'key' => 'logs'],
+        ];
+
+        return array_values(array_map(
+            fn (array $link) => ['label' => $link['label'], 'href' => $link['href'], 'key' => $link['key']],
+            array_filter($links, fn (array $link) => $user->hasPermissionTo($link['permission'])),
+        ));
+    }
+
+    private function quickActions(User $user): array
+    {
+        $actions = [];
+
+        if ($user->hasPermissionTo('students.create')) {
+            $actions[] = ['title' => 'Tambah Siswa', 'href' => '/students?create=1'];
+        }
+
+        if ($user->hasPermissionTo('teachers.create')) {
+            $actions[] = ['title' => 'Tambah Guru', 'href' => '/teachers?create=1'];
+        }
+
+        if ($user->hasPermissionTo('users.create')) {
+            $actions[] = ['title' => 'Buat Akun', 'href' => '/users?create=1'];
+        }
+
+        if ($user->hasPermissionTo('classes.view')) {
+            $actions[] = ['title' => 'Lihat Kelas', 'href' => '/classes'];
+        }
+
+        if ($user->hasPermissionTo('logs.view')) {
+            $actions[] = ['title' => 'Audit Log', 'href' => '/logs'];
+        }
+
+        return $actions;
+    }
+}

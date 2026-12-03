@@ -1,0 +1,230 @@
+<?php
+
+use App\Http\Controllers\AcademicYearController;
+use App\Http\Controllers\ActivityLogController;
+use App\Http\Controllers\AnnouncementController;
+use App\Http\Controllers\AssignmentController;
+use App\Http\Controllers\AttendanceController;
+use App\Http\Controllers\ClassController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\GradeController;
+use App\Http\Controllers\GtkController;
+use App\Http\Controllers\GuardianController;
+use App\Http\Controllers\LandingController;
+use App\Http\Controllers\LearningController;
+use App\Http\Controllers\MajorController;
+use App\Http\Controllers\MaterialController;
+use App\Http\Controllers\MessageController;
+use App\Http\Controllers\NewsController;
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\OrganizationStructureController;
+use App\Http\Controllers\PmbAdminController;
+use App\Http\Controllers\PmbController;
+use App\Http\Controllers\LoginCardController;
+use App\Http\Controllers\ManagementReportController;
+use App\Http\Controllers\PublicNewsController;
+use App\Http\Controllers\ScheduleController;
+use App\Http\Controllers\SchoolSettingController;
+use App\Http\Controllers\SchoolLetterController;
+use App\Http\Controllers\LetterTemplateController;
+use App\Http\Controllers\StaffController;
+use App\Http\Controllers\StudentController;
+use App\Http\Controllers\StudyGroupController;
+use App\Http\Controllers\SubjectController;
+use App\Http\Controllers\SubmissionController;
+use App\Http\Controllers\TeacherController;
+use App\Http\Controllers\TeachingJournalController;
+use App\Http\Controllers\UserController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', [LandingController::class, 'index'])->name('home');
+
+Route::get('berita', [PublicNewsController::class, 'index'])->name('news.index');
+Route::get('berita/{news}', [PublicNewsController::class, 'show'])->name('news.show');
+Route::get('organization-photo/{filename}', [OrganizationStructureController::class, 'showPhoto'])
+    ->where('filename', '[A-Za-z0-9._-]+')
+    ->name('organization-structure.photo.show');
+
+Route::prefix('pmb')->name('pmb.')->group(function () {
+    Route::get('/', [PmbController::class, 'index'])->name('landing');
+    Route::get('/brosur', [PmbController::class, 'brochure'])->name('brochure');
+    Route::post('/', [PmbController::class, 'store'])->middleware('throttle:10,1')->name('store');
+    Route::get('/status', [PmbController::class, 'status'])->name('status');
+    Route::post('/status', [PmbController::class, 'check'])->middleware('throttle:10,1')->name('check');
+    Route::get('/terima', [PmbController::class, 'success'])->name('success');
+    Route::get('/verifikasi/{application}', [PmbController::class, 'verify'])
+        ->middleware('signed')
+        ->name('verify');
+});
+
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('struktur-organisasi', [OrganizationStructureController::class, 'index'])->name('organization-structure');
+    Route::middleware('permission:settings.update')->post('struktur-organisasi', [OrganizationStructureController::class, 'update'])->name('organization-structure.update');
+    Route::middleware('permission:settings.update')->post('struktur-organisasi/foto', [OrganizationStructureController::class, 'updatePhoto'])->name('organization-structure.photo');
+    Route::middleware('permission:settings.update')->delete('struktur-organisasi/foto', [OrganizationStructureController::class, 'removePhoto'])->name('organization-structure.photo.delete');
+
+    Route::middleware('role:operator,kepala_sekolah')->group(function () {
+        Route::get('reports/management', [ManagementReportController::class, 'index'])->name('reports.management');
+        Route::get('reports/management/export', [ManagementReportController::class, 'export'])->name('reports.management.export');
+    });
+
+    Route::middleware('permission:students.view')->get('students', [StudentController::class, 'index'])->name('students.index');
+    Route::middleware('permission:students.create')->post('students', [StudentController::class, 'store'])->name('students.store');
+    Route::middleware('permission:students.update')->put('students/{student}', [StudentController::class, 'update'])->name('students.update');
+    Route::middleware('permission:students.delete')->delete('students/{student}', [StudentController::class, 'destroy'])->name('students.destroy');
+
+    Route::middleware('permission:teachers.view')->get('teachers', [TeacherController::class, 'index'])->name('teachers.index');
+    Route::middleware('permission:teachers.create')->post('teachers', [TeacherController::class, 'store'])->name('teachers.store');
+    Route::middleware('permission:teachers.update')->put('teachers/{teacher}', [TeacherController::class, 'update'])->name('teachers.update');
+    Route::middleware('permission:teachers.delete')->delete('teachers/{teacher}', [TeacherController::class, 'destroy'])->name('teachers.destroy');
+
+    Route::middleware('permission:staff.view')->get('staff', [StaffController::class, 'index'])->name('staff.index');
+    Route::middleware('permission:staff.create')->post('staff', [StaffController::class, 'store'])->name('staff.store');
+    Route::middleware('permission:staff.update')->put('staff/{staff}', [StaffController::class, 'update'])->name('staff.update');
+    Route::middleware('permission:staff.delete')->delete('staff/{staff}', [StaffController::class, 'destroy'])->name('staff.destroy');
+
+    Route::middleware('permission:teachers.view')->get('gtk/non-aktif', [GtkController::class, 'nonAktif'])->name('gtk.non-aktif');
+    Route::post('gtk/non-aktif/activate', [GtkController::class, 'activate'])->name('gtk.non-aktif.activate');
+
+    Route::middleware('permission:classes.view')->get('classes', [ClassController::class, 'index'])->name('classes.index');
+    Route::middleware('permission:classes.create')->post('classes', [ClassController::class, 'store'])->name('classes.store');
+    Route::middleware('permission:classes.update')->put('classes/{class}', [ClassController::class, 'update'])->name('classes.update');
+    Route::middleware('permission:classes.delete')->delete('classes/{class}', [ClassController::class, 'destroy'])->name('classes.destroy');
+
+    Route::middleware('permission:study_groups.view')->get('study-groups/{type}', [StudyGroupController::class, 'index'])->name('study-groups.index');
+    Route::middleware('permission:study_groups.view')->get('study-groups/{studyGroup}/pembelajaran', [StudyGroupController::class, 'teaching'])->name('study-groups.teaching');
+    Route::middleware('permission:study_groups.create')->post('study-groups', [StudyGroupController::class, 'store'])->name('study-groups.store');
+    Route::middleware('permission:study_groups.create')->post('study-groups/import', [StudyGroupController::class, 'import'])->name('study-groups.import');
+    Route::middleware('permission:study_groups.create')->post('pembelajaran', [StudyGroupController::class, 'storeTeaching'])->name('study-groups.teaching.store');
+    Route::middleware('permission:study_groups.update')->put('study-groups/{studyGroup}', [StudyGroupController::class, 'update'])->name('study-groups.update');
+    Route::middleware('permission:study_groups.update')->put('study-groups/{studyGroup}/members', [StudyGroupController::class, 'members'])->name('study-groups.members');
+    Route::middleware('permission:study_groups.update')->put('pembelajaran/{teachingAssignment}', [StudyGroupController::class, 'updateTeaching'])->name('study-groups.teaching.update');
+    Route::middleware('permission:study_groups.delete')->delete('study-groups/{studyGroup}', [StudyGroupController::class, 'destroy'])->name('study-groups.destroy');
+    Route::middleware('permission:study_groups.delete')->delete('pembelajaran/{teachingAssignment}', [StudyGroupController::class, 'destroyTeaching'])->name('study-groups.teaching.destroy');
+
+    Route::middleware('permission:majors.view')->get('majors', [MajorController::class, 'index'])->name('majors.index');
+    Route::middleware('permission:majors.create')->post('majors', [MajorController::class, 'store'])->name('majors.store');
+    Route::middleware('permission:majors.update')->put('majors/{major}', [MajorController::class, 'update'])->name('majors.update');
+    Route::middleware('permission:majors.delete')->delete('majors/{major}', [MajorController::class, 'destroy'])->name('majors.destroy');
+
+    Route::middleware('permission:subjects.view')->get('subjects', [SubjectController::class, 'index'])->name('subjects.index');
+    Route::middleware('permission:subjects.create')->post('subjects', [SubjectController::class, 'store'])->name('subjects.store');
+    Route::middleware('permission:subjects.update')->put('subjects/{subject}', [SubjectController::class, 'update'])->name('subjects.update');
+    Route::middleware('permission:subjects.delete')->delete('subjects/{subject}', [SubjectController::class, 'destroy'])->name('subjects.destroy');
+
+    Route::middleware('permission:academic_years.view')->get('academic-years', [AcademicYearController::class, 'index'])->name('academic-years.index');
+    Route::middleware('permission:academic_years.create')->post('academic-years', [AcademicYearController::class, 'store'])->name('academic-years.store');
+    Route::middleware('permission:academic_years.update')->put('academic-years/{academicYear}', [AcademicYearController::class, 'update'])->name('academic-years.update');
+    Route::middleware('permission:academic_years.delete')->delete('academic-years/{academicYear}', [AcademicYearController::class, 'destroy'])->name('academic-years.destroy');
+
+    Route::middleware('permission:users.view')->get('users', [UserController::class, 'index'])->name('users.index');
+    Route::middleware('permission:users.create')->post('users', [UserController::class, 'store'])->name('users.store');
+    Route::middleware('permission:users.update')->put('users/{user}', [UserController::class, 'update'])->name('users.update');
+    Route::middleware('permission:users.delete')->delete('users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
+
+    Route::middleware('permission:login_cards.view')->get('kartu-login', [LoginCardController::class, 'index'])->name('login-cards.index');
+    Route::middleware('permission:login_cards.view')->get('kartu-login/cetak', [LoginCardController::class, 'print'])->name('login-cards.print');
+    Route::middleware('permission:login_cards.view')->get('kartu-login/csv', [LoginCardController::class, 'csv'])->name('login-cards.csv');
+
+    Route::middleware('permission:settings.view')->get('settings/school', [SchoolSettingController::class, 'edit'])->name('school.edit');
+    Route::middleware('permission:settings.update')->put('settings/school', [SchoolSettingController::class, 'update'])->name('school.update');
+    Route::middleware('permission:settings.update')->post('settings/school/letterhead', [SchoolSettingController::class, 'uploadLetterhead'])->name('school.letterhead.upload');
+    Route::middleware('permission:settings.view')->get('settings/website', [SchoolSettingController::class, 'website'])->name('website.edit');
+    Route::middleware('permission:settings.update')->put('settings/website', [SchoolSettingController::class, 'updateWebsite'])->name('website.update');
+    Route::middleware('permission:settings.view')->get('settings/website-media', [SchoolSettingController::class, 'media'])->name('website.media');
+    Route::middleware('permission:settings.update')->put('settings/website-media', [SchoolSettingController::class, 'updateMedia'])->name('website.media.update');
+    Route::middleware('permission:settings.view')->get('settings/pmb', [SchoolSettingController::class, 'pmb'])->name('settings.pmb');
+    Route::middleware('permission:settings.update')->put('settings/pmb', [SchoolSettingController::class, 'updatePmb'])->name('settings.pmb.update');
+    Route::middleware('permission:settings.update')->post('settings/pmb/brochure', [SchoolSettingController::class, 'updatePmbBrochure'])->name('settings.pmb.brochure.update');
+    Route::middleware('permission:settings.update')->post('settings/pmb/major-photo', [SchoolSettingController::class, 'updatePmbMajorPhoto'])->name('settings.pmb.major-photo.update');
+
+    Route::middleware('permission:settings.view')->get('settings/berita', [NewsController::class, 'index'])->name('settings.berita.index');
+    Route::middleware('permission:settings.view')->get('settings/berita/{news}/preview', [NewsController::class, 'preview'])->name('settings.berita.preview');
+    Route::middleware('permission:settings.update')->post('settings/berita', [NewsController::class, 'store'])->name('settings.berita.store');
+    Route::middleware('permission:settings.update')->put('settings/berita/{news}', [NewsController::class, 'update'])->name('settings.berita.update');
+    Route::middleware('permission:settings.update')->delete('settings/berita/{news}', [NewsController::class, 'destroy'])->name('settings.berita.destroy');
+
+    Route::middleware('permission:schedules.view')->get('schedules', [ScheduleController::class, 'index'])->name('schedules.index');
+    Route::middleware('permission:schedules.create')->post('schedules', [ScheduleController::class, 'store'])->name('schedules.store');
+    Route::middleware('permission:schedules.update')->put('schedules/{schedule}', [ScheduleController::class, 'update'])->name('schedules.update');
+    Route::middleware('permission:schedules.delete')->delete('schedules/{schedule}', [ScheduleController::class, 'destroy'])->name('schedules.destroy');
+
+    Route::middleware('permission:attendances.view')->get('attendances', [AttendanceController::class, 'index'])->name('attendances.index');
+    Route::middleware('permission:attendances.create')->post('attendances', [AttendanceController::class, 'store'])->name('attendances.store');
+    Route::middleware('permission:attendances.delete')->delete('attendances/{attendance}', [AttendanceController::class, 'destroy'])->name('attendances.destroy');
+
+    Route::middleware('permission:materials.view')->get('materials', [MaterialController::class, 'index'])->name('materials.index');
+    Route::middleware('permission:materials.create')->post('materials', [MaterialController::class, 'store'])->name('materials.store');
+    Route::middleware('permission:materials.update')->put('materials/{material}', [MaterialController::class, 'update'])->name('materials.update');
+    Route::middleware('permission:materials.delete')->delete('materials/{material}', [MaterialController::class, 'destroy'])->name('materials.destroy');
+
+    Route::middleware('permission:assignments.view')->get('assignments', [AssignmentController::class, 'index'])->name('assignments.index');
+    Route::middleware('permission:assignments.create')->post('assignments', [AssignmentController::class, 'store'])->name('assignments.store');
+    Route::middleware('permission:assignments.update')->put('assignments/{assignment}', [AssignmentController::class, 'update'])->name('assignments.update');
+    Route::middleware('permission:assignments.delete')->delete('assignments/{assignment}', [AssignmentController::class, 'destroy'])->name('assignments.destroy');
+    Route::middleware('permission:submissions.view')->get('assignments/{assignment}/submissions', [AssignmentController::class, 'submissions'])->name('assignments.submissions');
+
+    Route::middleware('permission:materials.view')->group(function () {
+        Route::get('belajar', [LearningController::class, 'index'])->name('learn.index');
+        Route::get('belajar/tugas', [LearningController::class, 'tasks'])->name('learn.tasks');
+        Route::get('belajar/materi', [LearningController::class, 'materials'])->name('learn.materials');
+    });
+
+    Route::middleware('permission:submissions.create')->post('submissions', [SubmissionController::class, 'store'])->name('submissions.store');
+    Route::middleware('permission:submissions.update')->put('submissions/{submission}', [SubmissionController::class, 'update'])->name('submissions.update');
+
+    Route::middleware('permission:grades.view')->get('grades', [GradeController::class, 'index'])->name('grades.index');
+    Route::middleware('permission:grades.create')->post('grades', [GradeController::class, 'store'])->name('grades.store');
+
+    Route::middleware('permission:journals.view')->get('journals', [TeachingJournalController::class, 'index'])->name('journals.index');
+    Route::middleware('permission:journals.create')->post('journals', [TeachingJournalController::class, 'store'])->name('journals.store');
+    Route::middleware('permission:journals.update')->put('journals/{journal}', [TeachingJournalController::class, 'update'])->name('journals.update');
+    Route::middleware('permission:journals.delete')->delete('journals/{journal}', [TeachingJournalController::class, 'destroy'])->name('journals.destroy');
+
+    Route::middleware('permission:logs.view')->get('logs', [ActivityLogController::class, 'index'])->name('logs.index');
+
+    Route::middleware('permission:letters.view')->get('letters', [SchoolLetterController::class, 'index'])->name('letters.index');
+    Route::middleware('permission:letter_templates.view')->get('letters/format', [LetterTemplateController::class, 'index'])->name('letters.templates');
+    Route::middleware('permission:letter_templates.create')->post('letters/format', [LetterTemplateController::class, 'store'])->name('letters.templates.store');
+    Route::middleware('permission:letter_templates.update')->put('letters/format/{template}', [LetterTemplateController::class, 'update'])->name('letters.templates.update');
+    Route::middleware('permission:letter_templates.delete')->delete('letters/format/{template}', [LetterTemplateController::class, 'destroy'])->name('letters.templates.destroy');
+    Route::middleware('permission:letters.create')->get('letters/buat', [SchoolLetterController::class, 'compose'])->name('letters.digital.create');
+    Route::middleware(['permission:letters.create', 'throttle:60,1'])->get('letters/siswa', [SchoolLetterController::class, 'studentLookup'])->name('letters.student-lookup');
+    Route::middleware('permission:letters.create')->post('letters/buat', [SchoolLetterController::class, 'storeDigital'])->name('letters.digital.store');
+    Route::middleware('permission:letters.view')->get('letters/{letter}/cetak', [SchoolLetterController::class, 'printDigital'])->name('letters.digital.print');
+    Route::middleware('permission:letters.update')->post('letters/{letter}/terbit', [SchoolLetterController::class, 'markIssued'])->name('letters.digital.issue');
+    Route::middleware('permission:letters.create')->post('letters', [SchoolLetterController::class, 'store'])->name('letters.store');
+    Route::middleware('permission:letters.update')->put('letters/{letter}', [SchoolLetterController::class, 'update'])->name('letters.update');
+    Route::middleware('permission:letters.delete')->delete('letters/{letter}', [SchoolLetterController::class, 'destroy'])->name('letters.destroy');
+    Route::middleware('permission:letters.view')->get('letters/{letter}/lampiran', [SchoolLetterController::class, 'attachment'])->name('letters.attachment');
+
+    Route::middleware('permission:messages.view')->get('messages', [MessageController::class, 'index'])->name('messages.index');
+    Route::middleware('permission:messages.create')->post('messages', [MessageController::class, 'store'])->name('messages.store');
+    Route::post('messages/{message}/read', [MessageController::class, 'read'])->name('messages.read');
+    Route::middleware('permission:messages.delete')->delete('messages/{message}', [MessageController::class, 'destroy'])->name('messages.destroy');
+
+    Route::middleware('permission:announcements.view')->get('announcements', [AnnouncementController::class, 'index'])->name('announcements.index');
+    Route::middleware('permission:announcements.create')->post('announcements', [AnnouncementController::class, 'store'])->name('announcements.store');
+    Route::middleware('permission:announcements.update')->put('announcements/{announcement}', [AnnouncementController::class, 'update'])->name('announcements.update');
+    Route::middleware('permission:announcements.delete')->delete('announcements/{announcement}', [AnnouncementController::class, 'destroy'])->name('announcements.destroy');
+
+    Route::middleware('permission:pmb.view')->get('pmb-admin', [PmbAdminController::class, 'index'])->name('pmb.admin.index');
+    Route::middleware('permission:pmb.view')->get('pmb-admin/{application}', [PmbAdminController::class, 'show'])->name('pmb.admin.show');
+    Route::middleware('permission:pmb.view')->get('pmb-admin/{application}/dokumen/{type}', [PmbAdminController::class, 'document'])->name('pmb.admin.document');
+    Route::middleware('permission:pmb.assign')->patch('pmb-admin/{application}/assignment', [PmbAdminController::class, 'assign'])->name('pmb.admin.assign');
+    Route::middleware('permission:pmb.update')->patch('pmb-admin/{application}/review', [PmbAdminController::class, 'review'])->name('pmb.admin.review');
+    Route::middleware('permission:pmb.delete')->delete('pmb-admin/{application}', [PmbAdminController::class, 'destroy'])->name('pmb.admin.destroy');
+
+    Route::middleware('permission:users.view')->get('guardians', [GuardianController::class, 'index'])->name('guardians.index');
+    Route::middleware('permission:users.create')->post('guardians', [GuardianController::class, 'store'])->name('guardians.store');
+    Route::middleware('permission:users.update')->put('guardians/{guardian}', [GuardianController::class, 'update'])->name('guardians.update');
+    Route::middleware('permission:users.delete')->delete('guardians/{guardian}', [GuardianController::class, 'destroy'])->name('guardians.destroy');
+
+    Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.readAll');
+    Route::post('notifications/{notification}/read', [NotificationController::class, 'read'])->name('notifications.read');
+    Route::get('notifications/{notification}/open', [NotificationController::class, 'open'])->name('notifications.open');
+});
+
+require __DIR__.'/settings.php';

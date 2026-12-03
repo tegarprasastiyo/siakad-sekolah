@@ -1,0 +1,169 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\User;
+
+class Navigation
+{
+    /**
+     * Struktur navigasi sidebar berdasarkan permission user.
+     * Icon di-map di frontend berdasarkan `key`.
+     * `permission` bisa berupa string atau array (lolos bila salah satu cocok).
+     *
+     * @return array<int, array{label: string, items: array<int, array{key: string, title: string, href: string, children?: array<int, array{key: string, title: string, href: string, danger?: bool}>}>}>
+     */
+    public static function for(?User $user): array
+    {
+        if ($user === null) {
+            return [];
+        }
+
+        $groups = [
+            [
+                'label' => 'Utama',
+                'items' => [
+                    ['key' => 'dashboard', 'title' => 'Dashboard', 'href' => '/dashboard'],
+                    ['key' => 'management-reports', 'title' => 'Laporan Manajemen', 'href' => '/reports/management', 'roles' => ['operator', 'kepala_sekolah']],
+                ],
+            ],
+            [
+                'label' => 'Ruang Belajar',
+                'items' => [
+                    ['key' => 'learn', 'title' => 'Beranda Belajar', 'href' => '/belajar', 'permission' => 'materials.view'],
+                    ['key' => 'learn-tasks', 'title' => 'Tugas Saya', 'href' => '/belajar/tugas', 'permission' => 'assignments.view'],
+                    ['key' => 'learn-materials', 'title' => 'Materi Belajar', 'href' => '/belajar/materi', 'permission' => 'materials.view'],
+                ],
+            ],
+            [
+                'label' => 'Data Master',
+                'items' => [
+                    ['key' => 'students', 'title' => 'Siswa', 'href' => '/students', 'permission' => 'students.view'],
+                    [
+                        'key' => 'gtk',
+                        'title' => 'GTK',
+                        'href' => '/teachers',
+                        'permission' => ['teachers.view', 'staff.view'],
+                        'children' => [
+                            ['key' => 'gtk-guru', 'title' => 'Guru', 'href' => '/teachers', 'permission' => 'teachers.view'],
+                            ['key' => 'gtk-tendik', 'title' => 'Tendik', 'href' => '/staff', 'permission' => 'staff.view'],
+                            ['key' => 'gtk-nonaktif', 'title' => 'GTK Non-Aktif', 'href' => '/gtk/non-aktif', 'permission' => ['teachers.view', 'staff.view'], 'danger' => true],
+                        ],
+                    ],
+                    ['key' => 'guardians', 'title' => 'Wali Murid', 'href' => '/guardians', 'permission' => 'users.view'],
+                    ['key' => 'classes', 'title' => 'Kelas', 'href' => '/classes', 'permission' => 'classes.view'],
+                    ['key' => 'organization-structure', 'title' => 'Struktur Organisasi', 'href' => '/struktur-organisasi'],
+                    [
+                        'key' => 'study-groups',
+                        'title' => 'Rombongan Pembelajaran',
+                        'href' => '/study-groups/reguler',
+                        'permission' => 'study_groups.view',
+                        'children' => [
+                            ['key' => 'study-groups-reguler', 'title' => 'Reguler', 'href' => '/study-groups/reguler'],
+                            ['key' => 'study-groups-ekskul', 'title' => 'Ekstrakurikuler', 'href' => '/study-groups/ekskul'],
+                            ['key' => 'study-groups-praktik', 'title' => 'Praktik', 'href' => '/study-groups/praktik'],
+                            ['key' => 'study-groups-mata-pilihan', 'title' => 'Mata Pilihan', 'href' => '/study-groups/mata_pilihan'],
+                            ['key' => 'study-groups-wali', 'title' => 'Wali', 'href' => '/study-groups/wali'],
+                        ],
+                    ],
+                    ['key' => 'majors', 'title' => 'Jurusan', 'href' => '/majors', 'permission' => 'majors.view'],
+                    ['key' => 'subjects', 'title' => 'Mata Pelajaran', 'href' => '/subjects', 'permission' => 'subjects.view'],
+                    ['key' => 'academic-years', 'title' => 'Tahun Ajaran', 'href' => '/academic-years', 'permission' => 'academic_years.view'],
+                ],
+            ],
+            [
+                'label' => 'Tata Usaha',
+                'items' => [
+                    ['key' => 'letters', 'title' => 'Surat Masuk & Keluar', 'href' => '/letters', 'permission' => 'letters.view'],
+                ],
+            ],
+            [
+                'label' => 'PMB',
+                'items' => [
+                    ['key' => 'pmb', 'title' => 'Pendaftaran Baru', 'href' => '/pmb-admin', 'permission' => 'pmb.view'],
+                ],
+            ],
+            [
+                'label' => 'Akademik',
+                'items' => [
+                    ['key' => 'schedules', 'title' => 'Jadwal', 'href' => '/schedules', 'permission' => 'schedules.view'],
+                    ['key' => 'attendances', 'title' => 'Presensi', 'href' => '/attendances', 'permission' => 'attendances.view'],
+                    ['key' => 'materials', 'title' => 'Materi', 'href' => '/materials', 'permission' => 'materials.view'],
+                    ['key' => 'assignments', 'title' => 'Tugas', 'href' => '/assignments', 'permission' => 'assignments.view'],
+                    ['key' => 'grades', 'title' => 'Nilai', 'href' => '/grades', 'permission' => 'grades.view'],
+                    ['key' => 'journals', 'title' => 'Jurnal Mengajar', 'href' => '/journals', 'permission' => 'journals.view'],
+                ],
+            ],
+            [
+                'label' => 'Komunikasi',
+                'items' => [
+                    ['key' => 'announcements', 'title' => 'Pengumuman', 'href' => '/announcements', 'permission' => 'announcements.view'],
+                    ['key' => 'news', 'title' => 'Berita', 'href' => '/settings/berita', 'permission' => 'settings.view'],
+                    ['key' => 'messages', 'title' => 'Pesan', 'href' => '/messages', 'permission' => 'messages.view'],
+                ],
+            ],
+            [
+                'label' => 'Sistem',
+                'items' => [
+                    ['key' => 'users', 'title' => 'Pengguna', 'href' => '/users', 'permission' => 'users.view'],
+                    ['key' => 'login-cards', 'title' => 'Kartu Login', 'href' => '/kartu-login', 'permission' => 'login_cards.view'],
+                    ['key' => 'school-settings', 'title' => 'Sekolah', 'href' => '/settings/school', 'permission' => 'settings.view'],
+                    ['key' => 'website-settings', 'title' => 'Tampilan Website', 'href' => '/settings/website', 'permission' => 'settings.view'],
+                    ['key' => 'website-media', 'title' => 'Media Website', 'href' => '/settings/website-media', 'permission' => 'settings.view'],
+                    ['key' => 'pmb-settings', 'title' => 'Informasi PMB', 'href' => '/settings/pmb', 'permission' => 'settings.view'],
+                    ['key' => 'logs', 'title' => 'Audit Log', 'href' => '/logs', 'permission' => 'logs.view'],
+                ],
+            ],
+        ];
+
+        $canSee = function (array $item) use ($user): bool {
+            if (isset($item['roles'])) {
+                return $user->hasAnyRole($item['roles']);
+            }
+
+            if (! isset($item['permission'])) {
+                return true;
+            }
+
+            foreach ((array) $item['permission'] as $permission) {
+                if ($user->hasPermissionTo($permission)) {
+                    return true;
+                }
+            }
+
+            return false;
+        };
+
+        return collect($groups)->map(function (array $group) use ($canSee) {
+            $items = collect($group['items'])
+                ->filter($canSee)
+                ->map(function (array $item) use ($canSee) {
+                    $mapped = [
+                        'key' => $item['key'],
+                        'title' => $item['title'],
+                        'href' => $item['href'],
+                    ];
+
+                    if (! empty($item['children'])) {
+                        $mapped['children'] = collect($item['children'])
+                            ->filter($canSee)
+                            ->map(fn (array $child) => array_filter([
+                                'key' => $child['key'],
+                                'title' => $child['title'],
+                                'href' => $child['href'],
+                                'danger' => $child['danger'] ?? null,
+                            ], fn ($value) => $value !== null))
+                            ->values()
+                            ->all();
+                    }
+
+                    return $mapped;
+                })
+                ->filter(fn (array $item) => ! isset($item['children']) || count($item['children']) > 0)
+                ->values()
+                ->all();
+
+            return ['label' => $group['label'], 'items' => $items];
+        })->filter(fn (array $group) => count($group['items']) > 0)->values()->all();
+    }
+}

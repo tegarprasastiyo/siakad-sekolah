@@ -1,0 +1,83 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Guardian;
+use App\Models\Role;
+use App\Models\Student;
+use App\Models\Teacher;
+use App\Models\User;
+use Illuminate\Database\Seeder;
+use LogicException;
+use Illuminate\Support\Facades\Hash;
+
+class DemoAccountSeeder extends Seeder
+{
+    private const PASSWORD = 'password';
+
+    public function run(): void
+    {
+        if (! app()->environment(['local', 'testing'])) {
+            throw new LogicException('Demo accounts may only be seeded in local or testing environments.');
+        }
+
+        $accounts = [
+            ['name' => 'Admin Sistem', 'email' => 'admin@sekolah.id', 'role' => 'admin_sistem'],
+            ['name' => 'Yanti Br Sitorus (Operator)', 'email' => 'operator@sekolah.id', 'role' => 'operator'],
+            ['name' => 'Ahmad Fauzi (Kepala Sekolah)', 'email' => 'kepala@sekolah.id', 'role' => 'kepala_sekolah'],
+            ['name' => 'Wakil Kepala Sekolah', 'email' => 'waka@sekolah.id', 'role' => 'waka'],
+            ['name' => 'Budi Santoso (Guru)', 'email' => 'guru@sekolah.id', 'role' => 'guru'],
+            ['name' => 'Siti Rahmah (Wali Kelas)', 'email' => 'walikelas@sekolah.id', 'role' => 'wali_kelas'],
+            ['name' => 'Fitriani Handayani (BK)', 'email' => 'bk@sekolah.id', 'role' => 'bk'],
+            ['name' => 'Khairul Amri (Bendahara)', 'email' => 'bendahara@sekolah.id', 'role' => 'bendahara'],
+            ['name' => 'Marbun (Tata Usaha)', 'email' => 'tu@sekolah.id', 'role' => 'tata_usaha'],
+            ['name' => 'Muhammad Rizki (Siswa)', 'email' => 'siswa@sekolah.id', 'role' => 'murid'],
+            ['name' => 'H. Suryadi (Orang Tua)', 'email' => 'ortu@sekolah.id', 'role' => 'orang_tua'],
+        ];
+
+        foreach ($accounts as $account) {
+            $user = User::updateOrCreate(
+                ['email' => $account['email']],
+                [
+                    'name' => $account['name'],
+                    'password' => Hash::make(self::PASSWORD),
+                    'email_verified_at' => now(),
+                ],
+            );
+
+            $user->roles()->sync(
+                Role::where('name', $account['role'])->firstOrFail()->id
+            );
+        }
+
+        $budi = User::where('email', 'guru@sekolah.id')->first();
+        $budiTeacher = Teacher::where('name', 'like', 'Budi Santoso%')->first();
+        if ($budi !== null && $budiTeacher !== null) {
+            $budi->teacher()->save($budiTeacher);
+        }
+
+        $siti = User::where('email', 'walikelas@sekolah.id')->first();
+        $sitiTeacher = Teacher::where('name', 'like', 'Siti Rahmah%')->first();
+        if ($siti !== null && $sitiTeacher !== null) {
+            $siti->teacher()->save($sitiTeacher);
+        }
+
+        $bk = User::where('email', 'bk@sekolah.id')->first();
+        $bkTeacher = Teacher::where('name', 'like', 'Fitriani Handayani%')->first();
+        if ($bk !== null && $bkTeacher !== null) {
+            $bk->teacher()->save($bkTeacher);
+        }
+
+        $siswa = User::where('email', 'siswa@sekolah.id')->first();
+        $student = Student::orderBy('nis')->first();
+        if ($siswa !== null && $student !== null) {
+            $siswa->student()->save($student);
+        }
+
+        $ortu = User::where('email', 'ortu@sekolah.id')->first();
+        $guardian = Guardian::where('name', 'H. Suryadi')->first();
+        if ($ortu !== null && $guardian !== null) {
+            $ortu->guardian()->save($guardian);
+        }
+    }
+}
