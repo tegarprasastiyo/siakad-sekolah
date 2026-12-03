@@ -24,6 +24,7 @@ class Navigation
                 'label' => 'Utama',
                 'items' => [
                     ['key' => 'dashboard', 'title' => 'Dashboard', 'href' => '/dashboard'],
+                    ['key' => 'calendar', 'title' => 'Kalender Akademik', 'href' => '/kalender', 'permission' => 'calendar.view'],
                     ['key' => 'management-reports', 'title' => 'Laporan Manajemen', 'href' => '/reports/management', 'roles' => ['operator', 'kepala_sekolah']],
                 ],
             ],
@@ -75,6 +76,7 @@ class Navigation
                     ['key' => 'majors', 'title' => 'Jurusan', 'href' => '/majors', 'permission' => 'majors.view'],
                     ['key' => 'subjects', 'title' => 'Mata Pelajaran', 'href' => '/subjects', 'permission' => 'subjects.view'],
                     ['key' => 'academic-years', 'title' => 'Tahun Ajaran', 'href' => '/academic-years', 'permission' => 'academic_years.view'],
+                    ['key' => 'promotions', 'title' => 'Kenaikan Kelas', 'href' => '/kenaikan-kelas', 'permission' => 'promotions.process'],
                 ],
             ],
             [
@@ -106,6 +108,7 @@ class Navigation
                 'items' => [
                     ['key' => 'homeroom', 'title' => 'Rekap Kelas', 'href' => '/wali-kelas', 'permission' => 'homeroom.view'],
                     ['key' => 'student-notes', 'title' => 'Catatan Siswa', 'href' => '/catatan-siswa', 'permission' => 'student_notes.view'],
+                    ['key' => 'report-cards', 'title' => 'Rapor', 'href' => '/rapor', 'permission' => 'report_cards.view'],
                 ],
             ],
             [

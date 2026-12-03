@@ -61,6 +61,17 @@ class RolePermissionSeeder extends Seeder
         'student_notes.delete' => ['student_notes', 'Menghapus Catatan Siswa', ['wali_kelas']],
         'grade_weights.view' => ['grade_weights', 'Melihat Bobot Nilai & KKM', ['guru', 'waka', 'kepala_sekolah', 'wali_kelas']],
         'grade_weights.update' => ['grade_weights', 'Mengatur Bobot Nilai & KKM', ['guru', 'waka']],
+        'report_cards.view' => ['report_cards', 'Melihat Rapor', ['wali_kelas', 'kepala_sekolah', 'waka', 'operator']],
+        'report_cards.update' => ['report_cards', 'Menyusun & Memfinalisasi Rapor', ['wali_kelas']],
+        'report_cards.unlock' => ['report_cards', 'Membuka Kunci Rapor', ['waka']],
+        'promotions.process' => ['promotions', 'Memproses Kenaikan Kelas & Kelulusan', ['operator']],
+        'calendar.view' => ['calendar', 'Melihat Kalender Akademik', [
+            'kepala_sekolah', 'operator', 'guru', 'murid', 'orang_tua', 'wali_kelas', 'bk',
+            'bendahara', 'tata_usaha', 'kepegawaian', 'bkk', 'waka', 'admin_sistem',
+        ]],
+        'calendar.create' => ['calendar', 'Menambah Agenda Kalender', ['operator', 'kepala_sekolah', 'waka']],
+        'calendar.update' => ['calendar', 'Mengubah Agenda Kalender', ['operator', 'kepala_sekolah', 'waka']],
+        'calendar.delete' => ['calendar', 'Menghapus Agenda Kalender', ['operator', 'kepala_sekolah', 'waka']],
     ];
 
     private const ACTION_LABELS = [
@@ -104,7 +115,7 @@ class RolePermissionSeeder extends Seeder
             ['name' => 'tata_usaha', 'label' => 'Tata Usaha', 'description' => 'PMB yang ditugaskan dan surat yang dibuat sendiri'],
             ['name' => 'kepegawaian', 'label' => 'Kepegawaian', 'description' => 'Pengelolaan data guru dan tenaga kependidikan'],
             ['name' => 'bkk', 'label' => 'BKK', 'description' => 'Bursa Kerja Khusus: data ringkas siswa, kelas, dan jurusan untuk layanan karier; tanpa kontak wali'],
-            ['name' => 'waka', 'label' => 'Wakil Kepala Sekolah', 'description' => 'Akses umum terbatas; belum memiliki bidang tugas yang ditetapkan'],
+            ['name' => 'waka', 'label' => 'Wakil Kepala Sekolah', 'description' => 'Kurikulum: bobot nilai & KKM, membuka kunci rapor, kalender akademik'],
             ['name' => 'admin_sistem', 'label' => 'Admin Sistem', 'description' => 'Konfigurasi teknis dan keamanan sistem'],
         ];
 

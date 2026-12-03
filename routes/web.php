@@ -5,6 +5,7 @@ use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\AssignmentController;
 use App\Http\Controllers\AttendanceController;
+use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\ClassController;
 use App\Http\Controllers\CounselingController;
 use App\Http\Controllers\DashboardController;
@@ -29,7 +30,9 @@ use App\Http\Controllers\OrganizationStructureController;
 use App\Http\Controllers\ParentPortalController;
 use App\Http\Controllers\PmbAdminController;
 use App\Http\Controllers\PmbController;
+use App\Http\Controllers\PromotionController;
 use App\Http\Controllers\PublicNewsController;
+use App\Http\Controllers\ReportCardController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\SchoolLetterController;
 use App\Http\Controllers\SchoolSettingController;
@@ -143,6 +146,24 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::middleware('permission:grade_weights.view')->get('bobot-nilai', [GradeWeightController::class, 'index'])->name('grade-weights.index');
     Route::middleware('permission:grade_weights.update')->put('bobot-nilai/{subject}', [GradeWeightController::class, 'update'])->name('grade-weights.update');
+
+    Route::middleware('permission:calendar.view')->get('kalender', [CalendarController::class, 'index'])->name('calendar.index');
+    Route::middleware('permission:calendar.create')->post('kalender', [CalendarController::class, 'store'])->name('calendar.store');
+    Route::middleware('permission:calendar.update')->put('kalender/{calendarEvent}', [CalendarController::class, 'update'])->name('calendar.update');
+    Route::middleware('permission:calendar.delete')->delete('kalender/{calendarEvent}', [CalendarController::class, 'destroy'])->name('calendar.destroy');
+
+    Route::middleware('permission:promotions.process')->get('kenaikan-kelas', [PromotionController::class, 'index'])->name('promotions.index');
+    Route::middleware(['permission:promotions.process', 'throttle:10,1'])->post('kenaikan-kelas', [PromotionController::class, 'store'])->name('promotions.store');
+
+    Route::middleware('permission:report_cards.view')->get('rapor', [ReportCardController::class, 'index'])->name('report-cards.index');
+    Route::middleware('permission:report_cards.update')->post('rapor/kelas/{class}/susun', [ReportCardController::class, 'generate'])->name('report-cards.generate');
+    Route::middleware('permission:report_cards.update')->post('rapor/kelas/{class}/finalisasi', [ReportCardController::class, 'finalizeClass'])->name('report-cards.finalize');
+    Route::middleware('permission:report_cards.view')->get('rapor/kelas/{class}/cetak', [ReportCardController::class, 'printClass'])->name('report-cards.print-class');
+    Route::middleware('permission:report_cards.view')->get('rapor/{reportCard}', [ReportCardController::class, 'edit'])->name('report-cards.edit');
+    Route::middleware('permission:report_cards.update')->put('rapor/{reportCard}', [ReportCardController::class, 'update'])->name('report-cards.update');
+    Route::middleware('permission:report_cards.unlock')->post('rapor/{reportCard}/buka-kunci', [ReportCardController::class, 'unlock'])->name('report-cards.unlock');
+    Route::middleware('permission:report_cards.view')->get('rapor/{reportCard}/cetak', [ReportCardController::class, 'print'])->name('report-cards.print');
+    Route::middleware('permission:parent_portal.view')->get('anak-saya/rapor/{reportCard}', [ReportCardController::class, 'parentPrint'])->name('parent.report-card');
 
     Route::middleware('permission:counseling.view')->get('bk/konseling', [CounselingController::class, 'index'])->name('counseling.index');
     Route::middleware('permission:counseling.create')->post('bk/konseling', [CounselingController::class, 'store'])->name('counseling.store');

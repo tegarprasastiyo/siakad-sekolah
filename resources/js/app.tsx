@@ -20,6 +20,8 @@ void createInertiaApp({
                 return null;
             case name === 'letters/print':
                 return null;
+            case name === 'report-cards/print':
+                return null;
             case name.startsWith('pmb/admin'):
                 return AppLayout;
             case name.startsWith('pmb/'):

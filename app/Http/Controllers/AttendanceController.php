@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Attendance;
+use App\Models\CalendarEvent;
 use App\Models\SchoolClass;
 use App\Models\Student;
 use App\Notifications\StudentMarkedAbsent;
@@ -137,6 +138,11 @@ class AttendanceController extends Controller
             'note' => $record['note'] ?? null,
             'recorded_by' => $request->user()?->id,
         ])->all();
+
+        // KAL-03: hari libur di kalender tidak dihitung sebagai hari presensi.
+        if (CalendarEvent::isHolidayFor((int) $data['class_id'], CarbonImmutable::parse($data['date'])->toDateString())) {
+            return redirect()->back()->withErrors(['date' => 'Tanggal ini tercatat sebagai hari libur di kalender akademik.']);
+        }
 
         $class = SchoolClass::find($data['class_id']);
         $newlyAbsent = $this->newlyAbsentStudentIds($rows, $data['date']);

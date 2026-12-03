@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\AcademicYear;
 use App\Models\DisciplinaryRecord;
+use App\Models\ReportCard;
 use App\Models\Student;
 
 /**
@@ -20,7 +21,25 @@ final class ParentPortalSections
 
         return array_filter([
             'discipline' => self::discipline($child, $year),
+            'report_cards' => self::reportCards($child),
         ], fn ($section) => $section !== null);
+    }
+
+    /** @return array<int, array<string, mixed>> Hanya rapor yang sudah final. */
+    private static function reportCards(Student $child): array
+    {
+        return ReportCard::with('academicYear:id,name,semester')
+            ->where('student_id', $child->id)
+            ->where('status', 'final')
+            ->orderByDesc('academic_year_id')
+            ->get()
+            ->map(fn (ReportCard $card) => [
+                'id' => $card->id,
+                'label' => 'Rapor '.($card->academicYear?->name ?? '').' — semester '.($card->academicYear?->semester ?? ''),
+                'url' => '/anak-saya/rapor/'.$card->id,
+            ])
+            ->values()
+            ->all();
     }
 
     /** @return array<string, mixed> */
