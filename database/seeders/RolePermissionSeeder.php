@@ -106,6 +106,8 @@ class RolePermissionSeeder extends Seeder
             'kepala_sekolah', 'operator', 'guru', 'wali_kelas', 'bk', 'bendahara',
             'tata_usaha', 'kepegawaian', 'bkk', 'waka',
         ]],
+        'bkk.view' => ['bkk', 'Melihat Data BKK (Mitra, PKL, Alumni)', ['bkk', 'kepala_sekolah', 'waka']],
+        'bkk.manage' => ['bkk', 'Mengelola Mitra Industri, PKL, dan Alumni', ['bkk']],
     ];
 
     private const ACTION_LABELS = [

@@ -116,6 +116,14 @@ class Navigation
                 ],
             ],
             [
+                'label' => 'BKK',
+                'items' => [
+                    ['key' => 'industry-partners', 'title' => 'Mitra Industri', 'href' => '/bkk/mitra', 'permission' => 'bkk.view'],
+                    ['key' => 'internships', 'title' => 'Penempatan PKL', 'href' => '/bkk/pkl', 'permission' => 'bkk.view'],
+                    ['key' => 'alumni', 'title' => 'Penelusuran Alumni', 'href' => '/bkk/alumni', 'permission' => 'bkk.view'],
+                ],
+            ],
+            [
                 'label' => 'PMB',
                 'items' => [
                     ['key' => 'pmb', 'title' => 'Pendaftaran Baru', 'href' => '/pmb-admin', 'permission' => 'pmb.view'],

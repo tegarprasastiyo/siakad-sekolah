@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Alumnus;
 use App\Models\SchoolClass;
 use App\Models\Student;
 use App\Services\ActivityLogger;
@@ -65,9 +66,16 @@ class PromotionController extends Controller
             return redirect()->back()->withErrors(['student_ids' => 'Sebagian siswa bukan siswa aktif kelas asal. Muat ulang halaman lalu coba lagi.']);
         }
 
-        DB::transaction(fn () => Student::whereIn('id', $ids)->update($graduate
-            ? ['status' => 'lulus', 'class_id' => null]
-            : ['class_id' => $target->id]));
+        DB::transaction(function () use ($graduate, $ids, $source, $target) {
+            if ($graduate) {
+                // Data alumni BKK dibuat saat kelulusan, selagi jurusan siswa masih diketahui dari kelasnya.
+                Alumnus::recordGraduates(Student::whereIn('id', $ids)->get(['id', 'name', 'nis', 'phone']), (int) now()->year, $source->major_id);
+            }
+
+            Student::whereIn('id', $ids)->update($graduate
+                ? ['status' => 'lulus', 'class_id' => null]
+                : ['class_id' => $target->id]);
+        });
 
         $action = $graduate ? 'diluluskan' : "dinaikkan ke {$target->name}";
         ActivityLogger::log('update', "{$ids->count()} siswa {$source->name} {$action}: #".$ids->implode(', #'), $source, 'promotions');

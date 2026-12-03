@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AcademicYearController;
 use App\Http\Controllers\ActivityLogController;
+use App\Http\Controllers\AlumniController;
 use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\AssignmentController;
 use App\Http\Controllers\AttendanceController;
@@ -21,6 +22,8 @@ use App\Http\Controllers\GradeWeightController;
 use App\Http\Controllers\GtkController;
 use App\Http\Controllers\GuardianController;
 use App\Http\Controllers\HomeroomController;
+use App\Http\Controllers\IndustryPartnerController;
+use App\Http\Controllers\InternshipController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\LandingController;
@@ -328,6 +331,25 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('sarpras/kerusakan', [DamageReportController::class, 'index'])->name('damage-reports.index');
         Route::middleware('throttle:10,1')->post('sarpras/kerusakan', [DamageReportController::class, 'store'])->name('damage-reports.store');
         Route::delete('sarpras/kerusakan/{damageReport}', [DamageReportController::class, 'destroy'])->name('damage-reports.destroy');
+    });
+
+    // BKK (P2): mitra industri, PKL, alumni
+    Route::middleware('permission:bkk.view')->group(function () {
+        Route::get('bkk/mitra', [IndustryPartnerController::class, 'index'])->name('industry-partners.index');
+        Route::get('bkk/pkl', [InternshipController::class, 'index'])->name('internships.index');
+        Route::get('bkk/alumni', [AlumniController::class, 'index'])->name('alumni.index');
+    });
+    Route::middleware(['permission:bkk.manage', 'throttle:60,1'])->group(function () {
+        Route::post('bkk/mitra', [IndustryPartnerController::class, 'store'])->name('industry-partners.store');
+        Route::put('bkk/mitra/{partner}', [IndustryPartnerController::class, 'update'])->name('industry-partners.update');
+        Route::delete('bkk/mitra/{partner}', [IndustryPartnerController::class, 'destroy'])->name('industry-partners.destroy');
+        Route::post('bkk/pkl', [InternshipController::class, 'store'])->name('internships.store');
+        Route::put('bkk/pkl/{internship}', [InternshipController::class, 'update'])->name('internships.update');
+        Route::delete('bkk/pkl/{internship}', [InternshipController::class, 'destroy'])->name('internships.destroy');
+        Route::post('bkk/alumni', [AlumniController::class, 'store'])->name('alumni.store');
+        Route::post('bkk/alumni/tarik', [AlumniController::class, 'sync'])->name('alumni.sync');
+        Route::put('bkk/alumni/{alumnus}', [AlumniController::class, 'update'])->name('alumni.update');
+        Route::delete('bkk/alumni/{alumnus}', [AlumniController::class, 'destroy'])->name('alumni.destroy');
     });
 
     // Kuis daring (AK-04)
