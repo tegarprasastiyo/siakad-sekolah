@@ -23,6 +23,7 @@ export type FieldConfig = {
         | 'password'
         | 'number'
         | 'date'
+        | 'datetime-local'
         | 'time'
         | 'select'
         | 'multiselect'

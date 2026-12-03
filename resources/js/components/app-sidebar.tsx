@@ -108,6 +108,8 @@ const iconMap: Record<string, LucideIcon> = {
     attendances: ClipboardCheck,
     materials: LibraryBig,
     assignments: ClipboardList,
+    quizzes: ListChecks,
+    'learn-quizzes': ListChecks,
     grades: Percent,
     journals: NotebookPen,
     announcements: Megaphone,

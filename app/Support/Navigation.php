@@ -43,6 +43,7 @@ class Navigation
                     ['key' => 'learn', 'title' => 'Beranda Belajar', 'href' => '/belajar', 'permission' => 'materials.view'],
                     ['key' => 'learn-tasks', 'title' => 'Tugas Saya', 'href' => '/belajar/tugas', 'permission' => 'assignments.view'],
                     ['key' => 'learn-materials', 'title' => 'Materi Belajar', 'href' => '/belajar/materi', 'permission' => 'materials.view'],
+                    ['key' => 'learn-quizzes', 'title' => 'Kuis Saya', 'href' => '/belajar/kuis', 'permission' => 'quizzes.take'],
                 ],
             ],
             [
@@ -118,6 +119,7 @@ class Navigation
                     ['key' => 'attendances', 'title' => 'Presensi', 'href' => '/attendances', 'permission' => 'attendances.view'],
                     ['key' => 'materials', 'title' => 'Materi', 'href' => '/materials', 'permission' => 'materials.view'],
                     ['key' => 'assignments', 'title' => 'Tugas', 'href' => '/assignments', 'permission' => 'assignments.view'],
+                    ['key' => 'quizzes', 'title' => 'Kuis Daring', 'href' => '/kuis', 'permission' => 'quizzes.view'],
                     ['key' => 'grades', 'title' => 'Nilai', 'href' => '/grades', 'permission' => 'grades.view'],
                     ['key' => 'journals', 'title' => 'Jurnal Mengajar', 'href' => '/journals', 'permission' => 'journals.view'],
                     ['key' => 'grade-weights', 'title' => 'Bobot Nilai & KKM', 'href' => '/bobot-nilai', 'permission' => 'grade_weights.view'],

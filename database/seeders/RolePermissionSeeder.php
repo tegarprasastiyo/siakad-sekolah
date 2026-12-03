@@ -92,6 +92,9 @@ class RolePermissionSeeder extends Seeder
         'staff_attendance.manage' => ['staff_attendance', 'Mencatat Izin/Sakit/Dinas GTK', ['kepegawaian']],
         'service_requests.create' => ['service_requests', 'Mengajukan Layanan Siswa', ['murid', 'orang_tua']],
         'service_requests.process' => ['service_requests', 'Memproses Layanan Siswa', ['tata_usaha', 'operator']],
+        'quizzes.view' => ['quizzes', 'Melihat Kuis', ['guru', 'waka', 'kepala_sekolah']],
+        'quizzes.manage' => ['quizzes', 'Membuat & Mengelola Kuis', ['guru']],
+        'quizzes.take' => ['quizzes', 'Mengerjakan Kuis', ['murid']],
     ];
 
     private const ACTION_LABELS = [

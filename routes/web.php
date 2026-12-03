@@ -38,6 +38,7 @@ use App\Http\Controllers\PmbAdminController;
 use App\Http\Controllers\PmbController;
 use App\Http\Controllers\PromotionController;
 use App\Http\Controllers\PublicNewsController;
+use App\Http\Controllers\QuizController;
 use App\Http\Controllers\ReportCardController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\SchoolLetterController;
@@ -47,6 +48,7 @@ use App\Http\Controllers\StaffAttendanceController;
 use App\Http\Controllers\StaffController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\StudentNoteController;
+use App\Http\Controllers\StudentQuizController;
 use App\Http\Controllers\StudyGroupController;
 use App\Http\Controllers\SubjectController;
 use App\Http\Controllers\SubmissionController;
@@ -290,6 +292,30 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('belajar', [LearningController::class, 'index'])->name('learn.index');
         Route::get('belajar/tugas', [LearningController::class, 'tasks'])->name('learn.tasks');
         Route::get('belajar/materi', [LearningController::class, 'materials'])->name('learn.materials');
+    });
+
+    // Kuis daring (AK-04)
+    Route::middleware('permission:quizzes.view')->group(function () {
+        Route::get('kuis', [QuizController::class, 'index'])->name('quizzes.index');
+        Route::get('kuis/{quiz}', [QuizController::class, 'show'])->name('quizzes.show');
+    });
+    Route::middleware('permission:quizzes.manage')->group(function () {
+        Route::post('kuis', [QuizController::class, 'store'])->name('quizzes.store');
+        Route::put('kuis/{quiz}', [QuizController::class, 'update'])->name('quizzes.update');
+        Route::delete('kuis/{quiz}', [QuizController::class, 'destroy'])->name('quizzes.destroy');
+        Route::post('kuis/{quiz}/terbit', [QuizController::class, 'publish'])->name('quizzes.publish');
+        Route::post('kuis/{quiz}/soal', [QuizController::class, 'storeQuestion'])->name('quizzes.questions.store');
+        Route::put('kuis/soal/{question}', [QuizController::class, 'updateQuestion'])->name('quizzes.questions.update');
+        Route::delete('kuis/soal/{question}', [QuizController::class, 'destroyQuestion'])->name('quizzes.questions.destroy');
+        Route::put('kuis/jawaban/{answer}', [QuizController::class, 'review'])->name('quizzes.answers.review');
+        Route::post('kuis/{quiz}/kirim-nilai', [QuizController::class, 'pushGrades'])->name('quizzes.grades');
+    });
+    Route::middleware('permission:quizzes.take')->group(function () {
+        Route::get('belajar/kuis', [StudentQuizController::class, 'index'])->name('learn.quizzes.index');
+        Route::post('belajar/kuis/{quiz}/mulai', [StudentQuizController::class, 'start'])->middleware('throttle:10,1')->name('learn.quizzes.start');
+        Route::get('belajar/kuis/{quiz}', [StudentQuizController::class, 'take'])->name('learn.quizzes.take');
+        Route::put('belajar/kuis/{quiz}/jawaban', [StudentQuizController::class, 'save'])->middleware('throttle:60,1')->name('learn.quizzes.save');
+        Route::post('belajar/kuis/{quiz}/kumpul', [StudentQuizController::class, 'submit'])->middleware('throttle:10,1')->name('learn.quizzes.submit');
     });
 
     Route::middleware('permission:submissions.create')->post('submissions', [SubmissionController::class, 'store'])->name('submissions.store');
