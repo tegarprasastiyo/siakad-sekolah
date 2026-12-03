@@ -40,6 +40,12 @@
             <link rel="apple-touch-icon" href="/apple-touch-icon.png">
         @endif
 
+        {{-- PWA --}}
+        <link rel="manifest" href="/manifest.webmanifest">
+        <meta name="theme-color" content="#e54728">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="SIAKAD As Syifa">
+
         @fonts
 
         @viteReactRefresh
