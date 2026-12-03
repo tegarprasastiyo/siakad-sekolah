@@ -102,9 +102,11 @@ Diukur 1 semester setelah go-live penuh.
 
 Legenda status: ✅ Selesai · 🟡 Sebagian · ⬜ Belum. Prioritas: **P0** wajib sebelum go-live penuh · **P1** semester berjalan · **P2** berikutnya.
 
+_Status diperbarui 3 Desember 2026, setelah rilis R1–R4 selesai dikerjakan. Sisa: dashboard per role (P1) dan seluruh R5 (P2)._
+
 | #  | Modul                                   | Status | Prioritas sisa | Catatan                                                   |
 | -- | --------------------------------------- | ------ | -------------- | --------------------------------------------------------- |
-| 1  | Autentikasi & keamanan akun             | 🟡     | **P0**         | Fortify + 2FA + passkey ada; **wajib ganti sandi bawaan belum** |
+| 1  | Autentikasi & keamanan akun             | ✅     | —              | Sandi awal acak, wajib ganti sandi, login NIS/NIP/HP, audit login |
 | 2  | RBAC (role & permission)                | ✅     | —              | 13 role, permission `modul.aksi`, scope per role          |
 | 3  | Dashboard per role                      | 🟡     | P1             | Ada; perlu widget per role yang lebih lengkap             |
 | 4  | Data master (siswa, GTK, kelas, jurusan, mapel, tahun ajaran, wali murid) | ✅ | — | Termasuk GTK non-aktif                                    |
@@ -113,25 +115,25 @@ Legenda status: ✅ Selesai · 🟡 Sebagian · ⬜ Belum. Prioritas: **P0** waj
 | 7  | Akademik: jadwal, presensi siswa, materi, tugas, pengumpulan, nilai, jurnal | ✅ | — |                                                           |
 | 8  | Ruang Belajar (LMS)                     | ✅     | —              | Beranda belajar, tugas saya, materi                       |
 | 9  | Kuis / ujian daring                     | ⬜     | P2             |                                                           |
-| 10 | Rapor (rekap nilai akhir & cetak)       | ⬜     | **P1**         | Belum ada pengolahan nilai akhir semester                 |
-| 11 | Presensi guru/tendik                    | ⬜     | P1             |                                                           |
+| 10 | Rapor (rekap nilai akhir & cetak)       | ✅     | —              | Nilai angka + deskripsi, cetak, kenaikan kelas            |
+| 11 | Presensi guru/tendik                    | ✅     | —              | Absen mandiri masuk/pulang, input petugas, rekap & CSV    |
 | 12 | Komunikasi: pengumuman, notifikasi, pesan | ✅   | —              | Notifikasi in-app + email opsional; pengingat tugas H-1   |
 | 13 | Berita & editor website sekolah         | ✅     | —              | Landing ID/EN, media, berita publik                       |
 | 14 | PMB online                              | ✅     | —              | Formulir, berkas privat, QR bukti, kuota, brosur          |
 | 15 | Surat masuk/keluar & surat digital      | ✅     | —              | Template surat, kop, cetak, lampiran                      |
 | 16 | Struktur organisasi                     | ✅     | —              |                                                           |
-| 17 | Portal orang tua                        | 🟡     | **P0**         | Role ada; perlu halaman "Anak Saya" terpadu               |
-| 18 | Monitoring wali kelas                   | 🟡     | **P1**         | Scope ada; perlu rekap kelas & catatan siswa              |
-| 19 | BK & kedisiplinan                       | ⬜     | **P1**         | Tabel `counseling_records`, `disciplinary_records` belum ada |
-| 20 | Keuangan (SPP/tagihan/pembayaran)       | ⬜     | **P1**         | Fase 5                                                    |
-| 21 | Kalender akademik                       | ⬜     | P1             |                                                           |
-| 22 | Layanan siswa (pengajuan surat/dokumen) | ⬜     | P1             | Bisa memakai ulang modul Surat Digital                    |
+| 17 | Portal orang tua                        | ✅     | —              | Halaman Anak Saya, tagihan, notifikasi alpa               |
+| 18 | Monitoring wali kelas                   | ✅     | —              | Rekap kelas, siswa berisiko, catatan, pesan massal        |
+| 19 | BK & kedisiplinan                       | ✅     | —              | Konseling rahasia, jenis pelanggaran, poin; template surat panggilan BK-04 belum |
+| 20 | Keuangan (SPP/tagihan/pembayaran)       | ✅     | —              | Tagihan, bukti transfer, verifikasi, kwitansi QR, laporan, pengingat |
+| 21 | Kalender akademik                       | ✅     | —              | Agenda, libur, tenggat tugas & tagihan                    |
+| 22 | Layanan siswa (pengajuan surat/dokumen) | ✅     | —              | Pengajuan, antrean TU, surat digital tertaut, verifikasi QR |
 | 23 | Pusat dokumen                           | ⬜     | P2             |                                                           |
-| 24 | Laporan manajemen / executive dashboard | 🟡     | P1             | Laporan + CSV ada; perlu grafik & indikator dini          |
+| 24 | Laporan manajemen / executive dashboard | ✅     | —              | Dashboard eksekutif LM-01..04 + laporan CSV               |
 | 25 | BKK (karier, PKL, alumni)               | 🟡     | P2             | Role ada; fitur belum                                     |
 | 26 | Sarpras / inventaris                    | ⬜     | P2             |                                                           |
 | 27 | Audit log                               | ✅     | —              |                                                           |
-| 28 | Backup terjadwal                        | ⬜     | **P0**         | Prosedur & jadwal belum ditetapkan                        |
+| 28 | Backup terjadwal                        | ✅     | —              | Perintah & jadwal ada; `BACKUP_DISK` + cron server wajib diatur |
 
 ---
 
@@ -141,7 +143,7 @@ Format: **ID** — kebutuhan. _Kriteria penerimaan_ (KP) ditulis untuk modul yan
 belum atau sebagian selesai. Modul yang sudah selesai dicatat ringkas sebagai
 baseline; detail teknisnya ada di `design.md`.
 
-### 7.1 Autentikasi & Akun — 🟡 P0
+### 7.1 Autentikasi & Akun — ✅
 
 Sudah ada: login, lupa sandi, verifikasi email, 2FA, passkey, registrasi publik dimatikan,
 provisi akun massal dari Dapodik (`dapodik:accounts`), kartu login cetak/CSV.
@@ -223,7 +225,7 @@ wali kelas/kurikulum menekan "Finalisasi" dan hanya dapat dibuka oleh Waka Kurik
 > **Pertanyaan terbuka:** apakah rapor harus mengikuti format e-Rapor Kurikulum Merdeka
 > (capaian kompetensi + deskripsi) atau cukup nilai angka? Lihat §14.
 
-### 7.6 Portal Orang Tua — 🟡 P0
+### 7.6 Portal Orang Tua — ✅
 
 | ID    | Kebutuhan                                                                                           |
 | ----- | --------------------------------------------------------------------------------------------------- |
@@ -236,7 +238,7 @@ wali kelas/kurikulum menekan "Finalisasi" dan hanya dapat dibuka oleh Waka Kurik
 _KP:_ orang tua **tidak dapat** melihat data siswa yang tidak tertaut ke akunnya,
 termasuk lewat mengubah ID di URL (uji IDOR wajib); halaman nyaman dipakai di layar 360 px.
 
-### 7.7 Wali Kelas — 🟡 P1
+### 7.7 Wali Kelas — ✅
 
 | ID    | Kebutuhan                                                                                     |
 | ----- | --------------------------------------------------------------------------------------------- |
@@ -245,7 +247,7 @@ termasuk lewat mengubah ID di URL (uji IDOR wajib); halaman nyaman dipakai di la
 | WK-03 | Daftar "siswa berisiko": alpa ≥ 3 hari dalam 30 hari, atau ≥ 3 mapel di bawah KKM.            |
 | WK-04 | Pesan massal ke orang tua satu kelas.                                                          |
 
-### 7.8 BK & Kedisiplinan — ⬜ P1
+### 7.8 BK & Kedisiplinan — ✅ (BK-04 template surat panggilan belum)
 
 | ID    | Kebutuhan                                                                                                    |
 | ----- | ------------------------------------------------------------------------------------------------------------ |
@@ -258,7 +260,7 @@ termasuk lewat mengubah ID di URL (uji IDOR wajib); halaman nyaman dipakai di la
 _KP BK-05:_ role selain `bk`/`kepala_sekolah` yang membuka URL catatan konseling
 mendapat 403 dan percobaan tercatat di audit log. Orang tua melihat poin kedisiplinan, bukan uraian konseling.
 
-### 7.9 Keuangan — ⬜ P1 (Fase 5)
+### 7.9 Keuangan — ✅
 
 | ID    | Kebutuhan                                                                                                   |
 | ----- | ----------------------------------------------------------------------------------------------------------- |
@@ -281,13 +283,13 @@ Pengumuman (audiens semua/role/kelas, fan-out notifikasi), notifikasi in-app + e
 pesan internal. **KOM-01 (P2):** notifikasi WhatsApp lewat penyedia resmi (WhatsApp
 Business API) untuk alpa, tagihan, dan pengumuman penting.
 
-### 7.11 Kalender Akademik — ⬜ P1
+### 7.11 Kalender Akademik — ✅
 
 **KAL-01:** agenda sekolah (libur, ujian, rapat, kegiatan) dengan audiens seperti
 pengumuman. **KAL-02:** tenggat tugas dan jatuh tempo tagihan otomatis tampil di
 kalender pengguna terkait. **KAL-03:** hari libur di kalender mengecualikan hari itu dari hitungan presensi.
 
-### 7.12 Tata Usaha, Surat & Layanan Siswa — ✅ / ⬜ P1
+### 7.12 Tata Usaha, Surat & Layanan Siswa — ✅
 
 Sudah ada: surat masuk/keluar, template surat, kop surat, surat digital dengan
 pencarian siswa, cetak, status terbit, lampiran privat.
@@ -308,7 +310,7 @@ Website: editor landing ID/EN, media, berita dengan editor kaya.
 **PMB-01 (P1):** pendaftar yang diterima dapat dikonversi menjadi data siswa + akun
 murid + akun orang tua dalam satu klik, tanpa ketik ulang.
 
-### 7.14 Laporan Manajemen & Executive Dashboard — 🟡 P1
+### 7.14 Laporan Manajemen & Executive Dashboard — ✅
 
 Sudah ada: laporan periode + ekspor CSV (presensi, nilai per kelas, siswa per jurusan, PMB).
 
