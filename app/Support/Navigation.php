@@ -98,6 +98,14 @@ class Navigation
                     ['key' => 'assignments', 'title' => 'Tugas', 'href' => '/assignments', 'permission' => 'assignments.view'],
                     ['key' => 'grades', 'title' => 'Nilai', 'href' => '/grades', 'permission' => 'grades.view'],
                     ['key' => 'journals', 'title' => 'Jurnal Mengajar', 'href' => '/journals', 'permission' => 'journals.view'],
+                    ['key' => 'grade-weights', 'title' => 'Bobot Nilai & KKM', 'href' => '/bobot-nilai', 'permission' => 'grade_weights.view'],
+                ],
+            ],
+            [
+                'label' => 'Wali Kelas',
+                'items' => [
+                    ['key' => 'homeroom', 'title' => 'Rekap Kelas', 'href' => '/wali-kelas', 'permission' => 'homeroom.view'],
+                    ['key' => 'student-notes', 'title' => 'Catatan Siswa', 'href' => '/catatan-siswa', 'permission' => 'student_notes.view'],
                 ],
             ],
             [

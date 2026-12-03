@@ -88,7 +88,9 @@ export default function StudentsPage({
         {
             header: 'Status',
             cell: (row) => (
-                <Badge variant={row.status === 'aktif' ? 'default' : 'secondary'}>
+                <Badge
+                    variant={row.status === 'aktif' ? 'default' : 'secondary'}
+                >
                     {row.status}
                 </Badge>
             ),
@@ -134,7 +136,9 @@ export default function StudentsPage({
             rows={students}
             searchValue={filters.search}
             searchPlaceholder={
-                isRestrictedView ? 'Cari nama atau NIS…' : 'Cari nama, NIS, atau NISN…'
+                isRestrictedView
+                    ? 'Cari nama atau NIS…'
+                    : 'Cari nama, NIS, atau NISN…'
             }
             createLabel="Tambah Siswa"
             editLabel="Ubah Siswa"

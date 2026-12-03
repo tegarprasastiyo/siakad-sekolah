@@ -286,7 +286,7 @@ function PmbHero({
     const words = heroTitle.split(/\s+/);
 
     return (
-        <section className="relative h-[min(640px,62vw)] min-h-[680px] sm:min-h-[600px] overflow-hidden bg-[#2b2b2b] text-white">
+        <section className="relative h-[min(640px,62vw)] min-h-[680px] overflow-hidden bg-[#2b2b2b] text-white sm:min-h-[600px]">
             {image ? (
                 <img
                     src={image}

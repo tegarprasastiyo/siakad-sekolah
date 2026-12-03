@@ -21,14 +21,17 @@ import {
     MessageSquare,
     Newspaper,
     NotebookPen,
+    NotebookTabs,
     Network,
     Percent,
+    Scale,
     School,
     ScrollText,
     ShieldAlert,
     UserCog,
     UserPlus,
     Users,
+    UsersRound,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
@@ -58,6 +61,9 @@ type NavigationPage = {
 const iconMap: Record<string, LucideIcon> = {
     dashboard: LayoutGrid,
     'parent-children': HeartHandshake,
+    homeroom: UsersRound,
+    'student-notes': NotebookTabs,
+    'grade-weights': Scale,
     counseling: MessageCircleHeart,
     discipline: ShieldAlert,
     'violation-types': ListChecks,

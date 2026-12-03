@@ -124,7 +124,9 @@ export default function MaterialsPage({
                 },
                 {
                     name: 'class_id',
-                    label: isTeacher ? 'Kelas' : 'Kelas (kosongkan untuk semua kelas)',
+                    label: isTeacher
+                        ? 'Kelas'
+                        : 'Kelas (kosongkan untuk semua kelas)',
                     type: 'select',
                     options: classes.map((item) => ({
                         value: item.id,

@@ -61,8 +61,7 @@ export default function TeachersPage({ teachers, users }: Props) {
                 {
                     header: 'NUPTK / NIP',
                     cell: (row) =>
-                        [row.nuptk, row.nip].filter(Boolean).join(' / ') ||
-                        '—',
+                        [row.nuptk, row.nip].filter(Boolean).join(' / ') || '—',
                     className: 'w-44',
                 },
                 { header: 'Nama', cell: (row) => row.name },

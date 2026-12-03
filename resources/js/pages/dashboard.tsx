@@ -285,11 +285,20 @@ function WelcomePanel({
     );
 }
 
-function MasterHealthPanel({ dataSummary = [] }: { dataSummary?: SummaryRow[] }) {
+function MasterHealthPanel({
+    dataSummary = [],
+}: {
+    dataSummary?: SummaryRow[];
+}) {
     const total = dataSummary.reduce((sum, row) => sum + row.total, 0);
     const active = dataSummary.reduce((sum, row) => sum + row.active, 0);
     const percentage = total > 0 ? Math.round((active / total) * 100) : 0;
-    const ring = 'conic-gradient(#0075ff ' + percentage + '%, rgba(255,255,255,.08) ' + percentage + '% 100%)';
+    const ring =
+        'conic-gradient(#0075ff ' +
+        percentage +
+        '%, rgba(255,255,255,.08) ' +
+        percentage +
+        '% 100%)';
 
     return (
         <Panel className="min-h-[260px]">
@@ -365,7 +374,7 @@ function SchoolProfilePanel({
                             )}
                             <span className="truncate">{row.label}</span>
                         </dt>
-                        <dd className="min-w-0 break-words text-right font-medium text-[#e4ebfa]">
+                        <dd className="min-w-0 text-right font-medium break-words text-[#e4ebfa]">
                             {row.value || '-'}
                         </dd>
                     </div>
@@ -511,11 +520,7 @@ function DataSummaryPanel({ rows = [] }: { rows?: SummaryRow[] }) {
     );
 }
 
-function MajorSummaryPanel({
-    summary,
-}: {
-    summary?: MajorSummary;
-}) {
+function MajorSummaryPanel({ summary }: { summary?: MajorSummary }) {
     const maxCount = Math.max(
         ...(summary?.items.map((item) => item.count) ?? []),
         1,
@@ -593,11 +598,7 @@ function QuickLinksPanel({
 }) {
     return (
         <Panel>
-            <PanelHeading
-                icon={ShieldCheck}
-                title={title}
-                detail={detail}
-            />
+            <PanelHeading icon={ShieldCheck} title={title} detail={detail} />
             {items.length === 0 ? (
                 <p className="px-5 pb-5 text-[11px] leading-5 text-[#a0aec0]">
                     Belum ada pintasan yang tersedia untuk akun Anda.
@@ -605,8 +606,7 @@ function QuickLinksPanel({
             ) : (
                 <div className="px-3 pb-3">
                     {items.slice(0, 6).map((item) => {
-                        const Icon =
-                            quickLinkIcons[item.key] ?? ArrowUpRight;
+                        const Icon = quickLinkIcons[item.key] ?? ArrowUpRight;
 
                         return (
                             <Link
@@ -747,10 +747,9 @@ function MasterCountsPanel({ masters }: { masters: MasterCounts }) {
 
 function AdminDashboard(props: PageProps & { user?: { name: string } }) {
     const schoolName = props.school?.school_name ?? 'SMKS As Syifa Kisaran';
-    const metricStats: Stat[] =
-        props.adminStats?.length
-            ? props.adminStats
-            : props.stats;
+    const metricStats: Stat[] = props.adminStats?.length
+        ? props.adminStats
+        : props.stats;
     const action = props.quickLinks?.[0]
         ? {
               label: props.quickLinks[0].label,
@@ -894,9 +893,7 @@ function SimpleDashboard(props: PageProps & { user?: { name: string } }) {
                 />
             </div>
 
-            {props.masters && (
-                <MasterCountsPanel masters={props.masters} />
-            )}
+            {props.masters && <MasterCountsPanel masters={props.masters} />}
 
             <div className="grid gap-4 xl:grid-cols-[1.2fr_0.8fr]">
                 {props.recentLogs !== undefined && (

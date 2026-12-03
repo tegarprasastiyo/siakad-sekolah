@@ -11,8 +11,10 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DisciplineController;
 use App\Http\Controllers\ForcePasswordController;
 use App\Http\Controllers\GradeController;
+use App\Http\Controllers\GradeWeightController;
 use App\Http\Controllers\GtkController;
 use App\Http\Controllers\GuardianController;
+use App\Http\Controllers\HomeroomController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LearningController;
 use App\Http\Controllers\LetterTemplateController;
@@ -33,6 +35,7 @@ use App\Http\Controllers\SchoolLetterController;
 use App\Http\Controllers\SchoolSettingController;
 use App\Http\Controllers\StaffController;
 use App\Http\Controllers\StudentController;
+use App\Http\Controllers\StudentNoteController;
 use App\Http\Controllers\StudyGroupController;
 use App\Http\Controllers\SubjectController;
 use App\Http\Controllers\SubmissionController;
@@ -129,6 +132,17 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware('permission:academic_years.delete')->delete('academic-years/{academicYear}', [AcademicYearController::class, 'destroy'])->name('academic-years.destroy');
 
     Route::middleware('permission:parent_portal.view')->get('anak-saya', [ParentPortalController::class, 'index'])->name('parent.children');
+
+    Route::middleware('permission:homeroom.view')->get('wali-kelas', [HomeroomController::class, 'index'])->name('homeroom.index');
+    Route::middleware(['permission:homeroom.message', 'throttle:5,1'])->post('wali-kelas/{class}/pesan-orang-tua', [HomeroomController::class, 'messageParents'])->name('homeroom.message');
+
+    Route::middleware('permission:student_notes.view')->get('catatan-siswa', [StudentNoteController::class, 'index'])->name('student-notes.index');
+    Route::middleware('permission:student_notes.create')->post('catatan-siswa', [StudentNoteController::class, 'store'])->name('student-notes.store');
+    Route::middleware('permission:student_notes.update')->put('catatan-siswa/{studentNote}', [StudentNoteController::class, 'update'])->name('student-notes.update');
+    Route::middleware('permission:student_notes.delete')->delete('catatan-siswa/{studentNote}', [StudentNoteController::class, 'destroy'])->name('student-notes.destroy');
+
+    Route::middleware('permission:grade_weights.view')->get('bobot-nilai', [GradeWeightController::class, 'index'])->name('grade-weights.index');
+    Route::middleware('permission:grade_weights.update')->put('bobot-nilai/{subject}', [GradeWeightController::class, 'update'])->name('grade-weights.update');
 
     Route::middleware('permission:counseling.view')->get('bk/konseling', [CounselingController::class, 'index'])->name('counseling.index');
     Route::middleware('permission:counseling.create')->post('bk/konseling', [CounselingController::class, 'store'])->name('counseling.store');

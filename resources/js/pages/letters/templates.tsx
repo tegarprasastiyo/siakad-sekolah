@@ -356,7 +356,9 @@ export default function LetterTemplatesPage({
                                 onClick={() => setShowCreate((value) => !value)}
                             >
                                 <FilePlus2 className="mr-2 size-4" />
-                                {showCreate ? 'Tutup formulir' : 'Tambah format'}
+                                {showCreate
+                                    ? 'Tutup formulir'
+                                    : 'Tambah format'}
                             </Button>
                         )}
                     </CardHeader>
@@ -431,7 +433,9 @@ export default function LetterTemplatesPage({
                                                     onClick={() =>
                                                         editing === template.id
                                                             ? setEditing(null)
-                                                            : startEdit(template)
+                                                            : startEdit(
+                                                                  template,
+                                                              )
                                                     }
                                                 >
                                                     <Pencil className="mr-1.5 size-3.5" />

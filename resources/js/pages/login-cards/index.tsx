@@ -58,11 +58,7 @@ function queryString(filters: { search: string; role: string }): string {
     return value ? `?${value}` : '';
 }
 
-export default function LoginCardsPage({
-    cards,
-    filters,
-    roles,
-}: Props) {
+export default function LoginCardsPage({ cards, filters, roles }: Props) {
     const can = useCan();
     const canReset = can('users.update');
     const [search, setSearch] = useState(filters.search);

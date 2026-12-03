@@ -93,9 +93,7 @@ export default function ForcePassword({ email, passwordRules }: Props) {
 
                         <div className="text-center text-sm text-muted-foreground">
                             Bukan akun Anda?{' '}
-                            <TextLink href={logout()}>
-                                Keluar
-                            </TextLink>
+                            <TextLink href={logout()}>Keluar</TextLink>
                         </div>
                     </div>
                 )}

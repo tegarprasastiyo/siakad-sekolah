@@ -48,6 +48,21 @@ class RolePermissionSeeder extends Seeder
         'parent_portal.view' => ['parent_portal', 'Melihat Portal Orang Tua'],
     ];
 
+    /**
+     * Izin modul lanjutan (PRD v2): name => [module, label, roles].
+     * Isinya sama dengan migrasi data yang menambahkannya ke database berjalan.
+     */
+    private const MODULE_GRANTS = [
+        'homeroom.view' => ['homeroom', 'Melihat Rekap Wali Kelas', ['wali_kelas', 'kepala_sekolah']],
+        'homeroom.message' => ['homeroom', 'Mengirim Pesan Massal ke Orang Tua Kelas', ['wali_kelas']],
+        'student_notes.view' => ['student_notes', 'Melihat Catatan Siswa', ['wali_kelas', 'bk', 'kepala_sekolah']],
+        'student_notes.create' => ['student_notes', 'Menambah Catatan Siswa', ['wali_kelas']],
+        'student_notes.update' => ['student_notes', 'Mengubah Catatan Siswa', ['wali_kelas']],
+        'student_notes.delete' => ['student_notes', 'Menghapus Catatan Siswa', ['wali_kelas']],
+        'grade_weights.view' => ['grade_weights', 'Melihat Bobot Nilai & KKM', ['guru', 'waka', 'kepala_sekolah', 'wali_kelas']],
+        'grade_weights.update' => ['grade_weights', 'Mengatur Bobot Nilai & KKM', ['guru', 'waka']],
+    ];
+
     private const ACTION_LABELS = [
         'view' => 'Melihat',
         'create' => 'Menambah',
@@ -177,6 +192,14 @@ class RolePermissionSeeder extends Seeder
             'orang_tua' => array_merge(['parent_portal.view', 'schedules.view', 'grades.view', 'attendances.view', 'announcements.view'], $messaging),
             'admin_sistem' => ['settings.view', 'settings.update', 'logs.view'],
         ];
+
+        foreach (self::MODULE_GRANTS as $name => [$module, $label, $grantedRoles]) {
+            Permission::updateOrCreate(['name' => $name], ['module' => $module, 'label' => $label]);
+
+            foreach ($grantedRoles as $roleName) {
+                $matrix[$roleName][] = $name;
+            }
+        }
 
         foreach ($matrix as $roleName => $permissions) {
             $role = Role::where('name', $roleName)->firstOrFail();

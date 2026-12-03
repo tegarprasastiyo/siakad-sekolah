@@ -52,7 +52,7 @@ export default function AuthSimpleLayout({
                 {/* Top-left logo link */}
                 <Link
                     href={home()}
-                    className="relative z-10 flex items-center gap-3 p-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+                    className="relative z-10 flex items-center gap-3 p-10 focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:outline-none"
                 >
                     <span className="flex size-9 items-center justify-center rounded-lg bg-white/10 p-1.5 ring-1 ring-white/15">
                         <img
@@ -85,7 +85,7 @@ export default function AuthSimpleLayout({
                             <span className="block text-lg font-bold text-white/90">
                                 {schoolName}
                             </span>
-                            <span className="mt-1 block text-xs text-white/40 tracking-widest uppercase">
+                            <span className="mt-1 block text-xs tracking-widest text-white/40 uppercase">
                                 {city}
                             </span>
                         </div>
@@ -94,8 +94,10 @@ export default function AuthSimpleLayout({
 
                 {/* Bottom text */}
                 <div className="relative z-10 p-10">
-                    <h2 className="text-2xl font-bold leading-snug text-white/90">
-                        Sistem Informasi<br />Akademik Terpadu
+                    <h2 className="text-2xl leading-snug font-bold text-white/90">
+                        Sistem Informasi
+                        <br />
+                        Akademik Terpadu
                     </h2>
                     <p className="mt-3 text-sm leading-relaxed text-white/45">
                         Presensi, nilai, materi, jadwal, dan komunikasi sekolah
@@ -105,7 +107,7 @@ export default function AuthSimpleLayout({
             </div>
 
             {/* Right panel — white form panel */}
-            <div className="relative flex flex-col items-center justify-center gap-6 bg-white dark:bg-[#111] p-6 md:p-10">
+            <div className="relative flex flex-col items-center justify-center gap-6 bg-white p-6 md:p-10 dark:bg-[#111]">
                 <div className="absolute top-4 right-4 md:top-6 md:right-6">
                     <ThemeToggle />
                 </div>

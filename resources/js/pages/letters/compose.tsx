@@ -161,7 +161,8 @@ export default function ComposeLetterPage({
     const [search, setSearch] = useState('');
     const [studentOptions, setStudentOptions] = useState(students);
     const [lookupLoading, setLookupLoading] = useState(false);
-    const [selectedStudent, setSelectedStudent] = useState<StudentSummary | null>(null);
+    const [selectedStudent, setSelectedStudent] =
+        useState<StudentSummary | null>(null);
     const form = useForm<FormData>({
         template_code: templates[0]?.code ?? '',
         student_id: '',
@@ -254,9 +255,11 @@ export default function ComposeLetterPage({
             ].includes(token),
     );
     const selectedSummary = student;
-    const visibleStudents = selectedSummary && !studentOptions.some((item) => item.id === selectedSummary.id)
-        ? [selectedSummary, ...studentOptions]
-        : studentOptions;
+    const visibleStudents =
+        selectedSummary &&
+        !studentOptions.some((item) => item.id === selectedSummary.id)
+            ? [selectedSummary, ...studentOptions]
+            : studentOptions;
     const values: Record<string, string> = {
         nama_siswa: student?.name ?? '',
         nis: student?.nis ?? '',
@@ -428,9 +431,12 @@ export default function ComposeLetterPage({
                                             className="h-10 rounded-md border bg-background px-3 text-sm"
                                             value={form.data.student_id}
                                             onChange={(e) => {
-                                                const selected = visibleStudents.find(
-                                                    (item) => String(item.id) === e.target.value,
-                                                ) ?? null;
+                                                const selected =
+                                                    visibleStudents.find(
+                                                        (item) =>
+                                                            String(item.id) ===
+                                                            e.target.value,
+                                                    ) ?? null;
                                                 setSelectedStudent(selected);
                                                 form.setData((current) => ({
                                                     ...current,
@@ -461,7 +467,9 @@ export default function ComposeLetterPage({
                                         </p>
                                         {student && (
                                             <p className="text-xs text-muted-foreground">
-                                                Rincian pribadi diambil oleh server saat surat dibuat dan muncul pada hasil cetak.
+                                                Rincian pribadi diambil oleh
+                                                server saat surat dibuat dan
+                                                muncul pada hasil cetak.
                                             </p>
                                         )}
                                         {form.errors.student_id && (
@@ -470,78 +478,87 @@ export default function ComposeLetterPage({
                                             </p>
                                         )}
                                         {student &&
-                                        (tokens.includes('nama_wali') ||
-                                            tokens.includes('alamat_wali')) && (
-                                            <div className="space-y-2 rounded-md border border-amber-300 bg-amber-50 p-3">
-                                                <p className="text-xs text-amber-900">
-                                                    Isi hanya jika surat memerlukan nama atau alamat wali tertentu. Jika dikosongkan, sistem memakai wali utama yang tertaut.
-                                                </p>
-                                                {tokens.includes(
-                                                    'nama_wali',
-                                                ) && (
-                                                    <div className="grid gap-2">
-                                                        <Label htmlFor="guardian-name-manual">
-                                                            Nama orang tua /
-                                                            wali
-                                                        </Label>
-                                                        <Input
-                                                            id="guardian-name-manual"
-                                                            value={
-                                                                form.data.values
-                                                                    .nama_wali ??
-                                                                ''
-                                                            }
-                                                            onChange={(e) =>
-                                                                form.setData(
-                                                                    'values',
-                                                                    {
-                                                                        ...form
-                                                                            .data
-                                                                            .values,
-                                                                        nama_wali:
-                                                                            e
-                                                                                .target
-                                                                                .value,
-                                                                    },
-                                                                )
-                                                            }
-                                                        />
-                                                    </div>
-                                                )}
-                                                {tokens.includes(
+                                            (tokens.includes('nama_wali') ||
+                                                tokens.includes(
                                                     'alamat_wali',
-                                                ) && (
-                                                    <div className="grid gap-2">
-                                                        <Label htmlFor="guardian-address-manual">
-                                                            Alamat orang tua /
-                                                            wali
-                                                        </Label>
-                                                        <Input
-                                                            id="guardian-address-manual"
-                                                            value={
-                                                                form.data.values
-                                                                    .alamat_wali ??
-                                                                ''
-                                                            }
-                                                            onChange={(e) =>
-                                                                form.setData(
-                                                                    'values',
-                                                                    {
-                                                                        ...form
-                                                                            .data
-                                                                            .values,
-                                                                        alamat_wali:
-                                                                            e
-                                                                                .target
-                                                                                .value,
-                                                                    },
-                                                                )
-                                                            }
-                                                        />
-                                                    </div>
-                                                )}
-                                            </div>
-                                        )}
+                                                )) && (
+                                                <div className="space-y-2 rounded-md border border-amber-300 bg-amber-50 p-3">
+                                                    <p className="text-xs text-amber-900">
+                                                        Isi hanya jika surat
+                                                        memerlukan nama atau
+                                                        alamat wali tertentu.
+                                                        Jika dikosongkan, sistem
+                                                        memakai wali utama yang
+                                                        tertaut.
+                                                    </p>
+                                                    {tokens.includes(
+                                                        'nama_wali',
+                                                    ) && (
+                                                        <div className="grid gap-2">
+                                                            <Label htmlFor="guardian-name-manual">
+                                                                Nama orang tua /
+                                                                wali
+                                                            </Label>
+                                                            <Input
+                                                                id="guardian-name-manual"
+                                                                value={
+                                                                    form.data
+                                                                        .values
+                                                                        .nama_wali ??
+                                                                    ''
+                                                                }
+                                                                onChange={(e) =>
+                                                                    form.setData(
+                                                                        'values',
+                                                                        {
+                                                                            ...form
+                                                                                .data
+                                                                                .values,
+                                                                            nama_wali:
+                                                                                e
+                                                                                    .target
+                                                                                    .value,
+                                                                        },
+                                                                    )
+                                                                }
+                                                            />
+                                                        </div>
+                                                    )}
+                                                    {tokens.includes(
+                                                        'alamat_wali',
+                                                    ) && (
+                                                        <div className="grid gap-2">
+                                                            <Label htmlFor="guardian-address-manual">
+                                                                Alamat orang tua
+                                                                / wali
+                                                            </Label>
+                                                            <Input
+                                                                id="guardian-address-manual"
+                                                                value={
+                                                                    form.data
+                                                                        .values
+                                                                        .alamat_wali ??
+                                                                    ''
+                                                                }
+                                                                onChange={(e) =>
+                                                                    form.setData(
+                                                                        'values',
+                                                                        {
+                                                                            ...form
+                                                                                .data
+                                                                                .values,
+                                                                            alamat_wali:
+                                                                                e
+                                                                                    .target
+                                                                                    .value,
+                                                                        },
+                                                                    )
+                                                                }
+                                                            />
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            )}
                                     </div>
                                 )}
                                 <div className="grid gap-2">

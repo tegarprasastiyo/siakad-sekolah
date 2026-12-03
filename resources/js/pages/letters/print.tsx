@@ -462,7 +462,9 @@ export default function PrintLetterPage({ letter, school }: Props) {
                                     <dd>:</dd>
                                     <dd>
                                         {letter.student?.birth_place || '—'},{' '}
-                                        {dateLabel(letter.student?.birth_date ?? null)}
+                                        {dateLabel(
+                                            letter.student?.birth_date ?? null,
+                                        )}
                                     </dd>
                                     <dt>Kelas</dt>
                                     <dd>:</dd>

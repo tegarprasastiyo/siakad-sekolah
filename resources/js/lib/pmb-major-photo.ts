@@ -17,5 +17,7 @@ export function getMajorCardPhoto(
 
     const label = `${major.code} ${major.name}`;
 
-    return defaultMajorPhotos.find(({ match }) => match.test(label))?.src ?? null;
+    return (
+        defaultMajorPhotos.find(({ match }) => match.test(label))?.src ?? null
+    );
 }

@@ -257,7 +257,10 @@ export default function PmbAdminDetail({
                                 />
                                 <Row
                                     label="Petugas PMB"
-                                    value={application.assignee?.name ?? 'Belum ditugaskan'}
+                                    value={
+                                        application.assignee?.name ??
+                                        'Belum ditugaskan'
+                                    }
                                 />
                                 <Row
                                     label="Waktu Verifikasi"
@@ -275,31 +278,43 @@ export default function PmbAdminDetail({
                                 <CardHeader>
                                     <CardTitle>Penugasan Petugas</CardTitle>
                                     <CardDescription>
-                                        Setiap pengajuan hanya terlihat oleh petugas yang ditugaskan.
+                                        Setiap pengajuan hanya terlihat oleh
+                                        petugas yang ditugaskan.
                                     </CardDescription>
                                 </CardHeader>
                                 <CardContent className="space-y-3">
                                     <select
                                         value={assigneeId}
-                                        onChange={(event) => setAssigneeId(event.target.value)}
+                                        onChange={(event) =>
+                                            setAssigneeId(event.target.value)
+                                        }
                                         className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
                                     >
-                                        <option value="">Belum ditugaskan</option>
+                                        <option value="">
+                                            Belum ditugaskan
+                                        </option>
                                         {assignees.map((assignee) => (
-                                            <option key={assignee.id} value={assignee.id}>
+                                            <option
+                                                key={assignee.id}
+                                                value={assignee.id}
+                                            >
                                                 {assignee.name}
                                             </option>
                                         ))}
                                     </select>
                                     {errors.assigned_to && (
-                                        <p className="text-sm text-red-600">{errors.assigned_to}</p>
+                                        <p className="text-sm text-red-600">
+                                            {errors.assigned_to}
+                                        </p>
                                     )}
                                     <Button
                                         type="button"
                                         disabled={assignmentProcessing}
                                         onClick={saveAssignment}
                                     >
-                                        {assignmentProcessing ? 'Menyimpan…' : 'Simpan Penugasan'}
+                                        {assignmentProcessing
+                                            ? 'Menyimpan…'
+                                            : 'Simpan Penugasan'}
                                     </Button>
                                 </CardContent>
                             </Card>
@@ -404,128 +419,140 @@ export default function PmbAdminDetail({
                         </Card>
 
                         {can.review && (
-                        <Card>
-                            <CardHeader>
-                                <CardTitle>Verifikasi Pendaftaran</CardTitle>
-                                <CardDescription>
-                                    Tetapkan status seleksi dan berikan catatan
-                                    bila perlu.
-                                </CardDescription>
-                            </CardHeader>
-                            <CardContent className="space-y-3">
-                                <textarea
-                                    value={note}
-                                    onChange={(e) => setNote(e.target.value)}
-                                    rows={3}
-                                    placeholder="Catatan untuk calon murid (wajib bila ditolak)"
-                                    className="flex w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                                />
-                                {(localError ?? errors.review_note) && (
-                                    <p className="text-sm text-red-600">
-                                        {localError ?? errors.review_note}
-                                    </p>
-                                )}
-
-                                <div className="flex flex-wrap gap-2">
-                                    <Button
-                                        type="button"
-                                        disabled={
-                                            processing ||
-                                            application.status === 'diterima'
+                            <Card>
+                                <CardHeader>
+                                    <CardTitle>
+                                        Verifikasi Pendaftaran
+                                    </CardTitle>
+                                    <CardDescription>
+                                        Tetapkan status seleksi dan berikan
+                                        catatan bila perlu.
+                                    </CardDescription>
+                                </CardHeader>
+                                <CardContent className="space-y-3">
+                                    <textarea
+                                        value={note}
+                                        onChange={(e) =>
+                                            setNote(e.target.value)
                                         }
-                                        onClick={() => review('diterima')}
-                                    >
-                                        <Check className="size-4" />
-                                        Terima
-                                    </Button>
+                                        rows={3}
+                                        placeholder="Catatan untuk calon murid (wajib bila ditolak)"
+                                        className="flex w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                                    />
+                                    {(localError ?? errors.review_note) && (
+                                        <p className="text-sm text-red-600">
+                                            {localError ?? errors.review_note}
+                                        </p>
+                                    )}
+
+                                    <div className="flex flex-wrap gap-2">
+                                        <Button
+                                            type="button"
+                                            disabled={
+                                                processing ||
+                                                application.status ===
+                                                    'diterima'
+                                            }
+                                            onClick={() => review('diterima')}
+                                        >
+                                            <Check className="size-4" />
+                                            Terima
+                                        </Button>
+                                        <Button
+                                            type="button"
+                                            variant="destructive"
+                                            disabled={
+                                                processing ||
+                                                application.status === 'ditolak'
+                                            }
+                                            onClick={() => review('ditolak')}
+                                        >
+                                            <X className="size-4" />
+                                            Tolak
+                                        </Button>
+                                        {application.status !== 'pending' && (
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                disabled={processing}
+                                                onClick={() =>
+                                                    review('pending')
+                                                }
+                                            >
+                                                <RotateCcw className="size-4" />
+                                                Kembalikan ke Menunggu
+                                            </Button>
+                                        )}
+                                    </div>
+
+                                    {application.review_note && (
+                                        <p className="text-xs text-muted-foreground">
+                                            Catatan tersimpan:{' '}
+                                            {application.review_note}
+                                        </p>
+                                    )}
+                                </CardContent>
+                            </Card>
+                        )}
+
+                        {can.delete && (
+                            <Card className="border-red-200">
+                                <CardHeader>
+                                    <CardTitle className="text-red-700">
+                                        Hapus Pendaftaran
+                                    </CardTitle>
+                                    <CardDescription>
+                                        Menghapus data ini juga menghapus
+                                        seluruh berkas yang diunggah.
+                                    </CardDescription>
+                                </CardHeader>
+                                <CardContent>
                                     <Button
                                         type="button"
                                         variant="destructive"
-                                        disabled={
-                                            processing ||
-                                            application.status === 'ditolak'
-                                        }
-                                        onClick={() => review('ditolak')}
+                                        onClick={() => setConfirmDelete(true)}
                                     >
-                                        <X className="size-4" />
-                                        Tolak
+                                        <Trash2 className="size-4" />
+                                        Hapus Data
                                     </Button>
-                                    {application.status !== 'pending' && (
-                                        <Button
-                                            type="button"
-                                            variant="outline"
-                                            disabled={processing}
-                                            onClick={() => review('pending')}
-                                        >
-                                            <RotateCcw className="size-4" />
-                                            Kembalikan ke Menunggu
-                                        </Button>
-                                    )}
-                                </div>
-
-                                {application.review_note && (
-                                    <p className="text-xs text-muted-foreground">
-                                        Catatan tersimpan:{' '}
-                                        {application.review_note}
-                                    </p>
-                                )}
-                            </CardContent>
-                        </Card>
+                                </CardContent>
+                            </Card>
                         )}
-
-                        {can.delete && <Card className="border-red-200">
-                            <CardHeader>
-                                <CardTitle className="text-red-700">
-                                    Hapus Pendaftaran
-                                </CardTitle>
-                                <CardDescription>
-                                    Menghapus data ini juga menghapus seluruh
-                                    berkas yang diunggah.
-                                </CardDescription>
-                            </CardHeader>
-                            <CardContent>
-                                <Button
-                                    type="button"
-                                    variant="destructive"
-                                    onClick={() => setConfirmDelete(true)}
-                                >
-                                    <Trash2 className="size-4" />
-                                    Hapus Data
-                                </Button>
-                            </CardContent>
-                        </Card>}
                     </div>
                 </div>
             </div>
 
-            {can.delete && <Dialog
-                open={confirmDelete}
-                onOpenChange={(next) =>
-                    !next ? setConfirmDelete(false) : null
-                }
-            >
-                <DialogContent className="sm:max-w-md">
-                    <DialogHeader>
-                        <DialogTitle>Hapus pendaftaran?</DialogTitle>
-                        <DialogDescription>
-                            Data pendaftaran {application.registration_number}{' '}
-                            atas nama {application.name} akan dihapus permanen
-                            beserta berkasnya.
-                        </DialogDescription>
-                    </DialogHeader>
-                    <DialogFooter>
-                        <Button
-                            variant="outline"
-                            onClick={() => setConfirmDelete(false)}
-                        >
-                            Batal
-                        </Button>
-                        <Button variant="destructive" onClick={destroy}>
-                            Hapus
-                        </Button>
-                    </DialogFooter>
-                </DialogContent>
-            </Dialog>}
+            {can.delete && (
+                <Dialog
+                    open={confirmDelete}
+                    onOpenChange={(next) =>
+                        !next ? setConfirmDelete(false) : null
+                    }
+                >
+                    <DialogContent className="sm:max-w-md">
+                        <DialogHeader>
+                            <DialogTitle>Hapus pendaftaran?</DialogTitle>
+                            <DialogDescription>
+                                Data pendaftaran{' '}
+                                {application.registration_number} atas nama{' '}
+                                {application.name} akan dihapus permanen beserta
+                                berkasnya.
+                            </DialogDescription>
+                        </DialogHeader>
+                        <DialogFooter>
+                            <Button
+                                variant="outline"
+                                onClick={() => setConfirmDelete(false)}
+                            >
+                                Batal
+                            </Button>
+                            <Button variant="destructive" onClick={destroy}>
+                                Hapus
+                            </Button>
+                        </DialogFooter>
+                    </DialogContent>
+                </Dialog>
+            )}
         </>
     );
 }
