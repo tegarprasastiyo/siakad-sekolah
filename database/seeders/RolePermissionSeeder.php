@@ -37,6 +37,9 @@ class RolePermissionSeeder extends Seeder
         'pmb' => 'Penerimaan Murid Baru',
         'letters' => 'Surat Masuk/Keluar',
         'letter_templates' => 'Format Surat',
+        'counseling' => 'Catatan Konseling',
+        'discipline' => 'Kedisiplinan',
+        'violation_types' => 'Jenis Pelanggaran',
     ];
 
     /** Izin di luar pola CRUD modul: name => [module, label]. */
@@ -120,6 +123,7 @@ class RolePermissionSeeder extends Seeder
                 array_map($masterView, self::MASTER_MODULES),
                 $academicViews,
                 ['users.view', 'settings.view', 'logs.view', 'announcements.view', 'announcements.create', 'announcements.update', 'announcements.delete', 'pmb.view'],
+                ['counseling.view', 'discipline.view', 'violation_types.view'],
                 $messaging,
             ),
             'waka' => array_merge(['announcements.view'], $messaging),
@@ -153,8 +157,16 @@ class RolePermissionSeeder extends Seeder
                 'schedules.view',
                 'attendances.view', 'attendances.create', 'attendances.update',
                 'materials.view', 'assignments.view', 'grades.view', 'journals.view',
+                'discipline.view', 'discipline.create',
             ], $messaging),
-            'bk' => array_merge(['students.view', 'classes.view', 'attendances.view', 'announcements.view'], $messaging),
+            'bk' => array_merge(
+                ['students.view', 'classes.view', 'attendances.view', 'announcements.view'],
+                ['counseling.view', 'counseling.create', 'counseling.update', 'counseling.delete'],
+                ['discipline.view', 'discipline.create', 'discipline.update', 'discipline.delete'],
+                ['violation_types.view', 'violation_types.create', 'violation_types.update', 'violation_types.delete'],
+                ['letters.view', 'letters.create'],
+                $messaging,
+            ),
             'bendahara' => array_merge(['announcements.view'], $messaging),
             'murid' => array_merge([
                 'announcements.view',

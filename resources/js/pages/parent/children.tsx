@@ -84,7 +84,7 @@ type Props = {
                 date: string;
                 violation: string;
                 points: number;
-                status: string;
+                action_taken: string | null;
             }[];
         };
         report_cards?: { id: number; label: string; url: string }[];
@@ -343,7 +343,10 @@ export default function ParentChildrenPage(props: Props) {
                                         className="flex h-9 rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
                                     >
                                         {children.map((item) => (
-                                            <option key={item.id} value={item.id}>
+                                            <option
+                                                key={item.id}
+                                                value={item.id}
+                                            >
                                                 {item.name}
                                             </option>
                                         ))}
@@ -511,7 +514,9 @@ export default function ParentChildrenPage(props: Props) {
                                             <div className="truncate text-xs text-muted-foreground">
                                                 {assignment.subject ?? '—'} ·
                                                 Tenggat{' '}
-                                                {formatDate(assignment.due_date)}
+                                                {formatDate(
+                                                    assignment.due_date,
+                                                )}
                                             </div>
                                         </div>
                                         {assignment.score !== null ? (
@@ -543,7 +548,10 @@ export default function ParentChildrenPage(props: Props) {
                         {props.announcements.length > 0 ? (
                             <ul className="divide-y">
                                 {props.announcements.map((item) => (
-                                    <li key={item.id} className="px-6 py-2 text-sm">
+                                    <li
+                                        key={item.id}
+                                        className="px-6 py-2 text-sm"
+                                    >
                                         <div className="flex items-center justify-between gap-3">
                                             <span className="font-medium">
                                                 {item.title}
@@ -582,6 +590,9 @@ export default function ParentChildrenPage(props: Props) {
                                                 </div>
                                                 <div className="text-xs text-muted-foreground">
                                                     {formatDate(record.date)}
+                                                    {record.action_taken
+                                                        ? ` · Tindak lanjut: ${record.action_taken}`
+                                                        : ''}
                                                 </div>
                                             </div>
                                             <Badge variant="outline">
@@ -615,12 +626,17 @@ export default function ParentChildrenPage(props: Props) {
                                                 </div>
                                                 <div className="text-xs text-muted-foreground">
                                                     Jatuh tempo{' '}
-                                                    {formatDate(invoice.due_date)}
+                                                    {formatDate(
+                                                        invoice.due_date,
+                                                    )}
                                                 </div>
                                             </div>
                                             <span className="text-right text-xs">
                                                 <span className="block font-medium">
-                                                    {rupiah(invoice.total - invoice.paid)}
+                                                    {rupiah(
+                                                        invoice.total -
+                                                            invoice.paid,
+                                                    )}
                                                 </span>
                                                 <span className="text-muted-foreground">
                                                     {invoice.status}

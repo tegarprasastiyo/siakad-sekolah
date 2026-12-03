@@ -6,7 +6,9 @@ use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\AssignmentController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\ClassController;
+use App\Http\Controllers\CounselingController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DisciplineController;
 use App\Http\Controllers\ForcePasswordController;
 use App\Http\Controllers\GradeController;
 use App\Http\Controllers\GtkController;
@@ -37,6 +39,7 @@ use App\Http\Controllers\SubmissionController;
 use App\Http\Controllers\TeacherController;
 use App\Http\Controllers\TeachingJournalController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\ViolationTypeController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [LandingController::class, 'index'])->name('home');
@@ -126,6 +129,21 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware('permission:academic_years.delete')->delete('academic-years/{academicYear}', [AcademicYearController::class, 'destroy'])->name('academic-years.destroy');
 
     Route::middleware('permission:parent_portal.view')->get('anak-saya', [ParentPortalController::class, 'index'])->name('parent.children');
+
+    Route::middleware('permission:counseling.view')->get('bk/konseling', [CounselingController::class, 'index'])->name('counseling.index');
+    Route::middleware('permission:counseling.create')->post('bk/konseling', [CounselingController::class, 'store'])->name('counseling.store');
+    Route::middleware('permission:counseling.update')->put('bk/konseling/{counselingRecord}', [CounselingController::class, 'update'])->name('counseling.update');
+    Route::middleware('permission:counseling.delete')->delete('bk/konseling/{counselingRecord}', [CounselingController::class, 'destroy'])->name('counseling.destroy');
+
+    Route::middleware('permission:discipline.view')->get('bk/kedisiplinan', [DisciplineController::class, 'index'])->name('discipline.index');
+    Route::middleware('permission:discipline.create')->post('bk/kedisiplinan', [DisciplineController::class, 'store'])->name('discipline.store');
+    Route::middleware('permission:discipline.update')->put('bk/kedisiplinan/{disciplinaryRecord}', [DisciplineController::class, 'update'])->name('discipline.update');
+    Route::middleware('permission:discipline.delete')->delete('bk/kedisiplinan/{disciplinaryRecord}', [DisciplineController::class, 'destroy'])->name('discipline.destroy');
+
+    Route::middleware('permission:violation_types.view')->get('bk/jenis-pelanggaran', [ViolationTypeController::class, 'index'])->name('violation-types.index');
+    Route::middleware('permission:violation_types.create')->post('bk/jenis-pelanggaran', [ViolationTypeController::class, 'store'])->name('violation-types.store');
+    Route::middleware('permission:violation_types.update')->put('bk/jenis-pelanggaran/{violationType}', [ViolationTypeController::class, 'update'])->name('violation-types.update');
+    Route::middleware('permission:violation_types.delete')->delete('bk/jenis-pelanggaran/{violationType}', [ViolationTypeController::class, 'destroy'])->name('violation-types.destroy');
 
     Route::middleware('permission:users.view')->get('users', [UserController::class, 'index'])->name('users.index');
     Route::middleware('permission:users.create')->post('users', [UserController::class, 'store'])->name('users.store');

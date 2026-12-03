@@ -101,6 +101,14 @@ class Navigation
                 ],
             ],
             [
+                'label' => 'Bimbingan Konseling',
+                'items' => [
+                    ['key' => 'counseling', 'title' => 'Catatan Konseling', 'href' => '/bk/konseling', 'permission' => 'counseling.view'],
+                    ['key' => 'discipline', 'title' => 'Kedisiplinan', 'href' => '/bk/kedisiplinan', 'permission' => 'discipline.view'],
+                    ['key' => 'violation-types', 'title' => 'Jenis Pelanggaran', 'href' => '/bk/jenis-pelanggaran', 'permission' => 'violation_types.view'],
+                ],
+            ],
+            [
                 'label' => 'Komunikasi',
                 'items' => [
                     ['key' => 'announcements', 'title' => 'Pengumuman', 'href' => '/announcements', 'permission' => 'announcements.view'],

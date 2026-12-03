@@ -2,17 +2,46 @@
 
 namespace App\Support;
 
+use App\Models\AcademicYear;
+use App\Models\DisciplinaryRecord;
 use App\Models\Student;
 
 /**
  * Bagian tambahan portal orang tua dari modul lain (kedisiplinan, rapor, tagihan).
  * Setiap modul menambahkan ringkasannya di sini agar halaman "Anak Saya" tetap satu pintu.
+ * Catatan konseling sengaja tidak pernah ditampilkan ke orang tua (BK-05).
  */
 final class ParentPortalSections
 {
     /** @return array<string, mixed> */
     public static function for(Student $child): array
     {
-        return [];
+        $year = AcademicYear::active()->orderByDesc('start_date')->first();
+
+        return array_filter([
+            'discipline' => self::discipline($child, $year),
+        ], fn ($section) => $section !== null);
+    }
+
+    /** @return array<string, mixed> */
+    private static function discipline(Student $child, ?AcademicYear $year): array
+    {
+        $records = DisciplinaryRecord::with('violationType:id,name')
+            ->where('student_id', $child->id)
+            ->when($year, fn ($query) => $query->where('academic_year_id', $year->id))
+            ->orderByDesc('occurred_on')
+            ->orderByDesc('id')
+            ->get();
+
+        return [
+            'points' => (int) $records->sum('points'),
+            'records' => $records->take(20)->map(fn (DisciplinaryRecord $record) => [
+                'id' => $record->id,
+                'date' => $record->occurred_on->toDateString(),
+                'violation' => $record->violationType?->name ?? '—',
+                'points' => $record->points,
+                'action_taken' => $record->action_taken,
+            ])->values()->all(),
+        ];
     }
 }
