@@ -95,6 +95,11 @@ class RolePermissionSeeder extends Seeder
         'quizzes.view' => ['quizzes', 'Melihat Kuis', ['guru', 'waka', 'kepala_sekolah']],
         'quizzes.manage' => ['quizzes', 'Membuat & Mengelola Kuis', ['guru']],
         'quizzes.take' => ['quizzes', 'Mengerjakan Kuis', ['murid']],
+        'documents.view' => ['documents', 'Melihat Pusat Dokumen', [
+            'kepala_sekolah', 'operator', 'guru', 'wali_kelas', 'bk', 'bendahara', 'tata_usaha',
+            'waka', 'kepegawaian', 'bkk', 'murid', 'orang_tua',
+        ]],
+        'documents.manage' => ['documents', 'Mengelola Pusat Dokumen', ['operator', 'tata_usaha', 'kepala_sekolah', 'waka']],
     ];
 
     private const ACTION_LABELS = [

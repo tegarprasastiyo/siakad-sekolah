@@ -10,6 +10,7 @@ use App\Http\Controllers\ClassController;
 use App\Http\Controllers\CounselingController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DisciplineController;
+use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\ExecutiveDashboardController;
 use App\Http\Controllers\FeeTypeController;
 use App\Http\Controllers\FinanceReportController;
@@ -292,6 +293,18 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('belajar', [LearningController::class, 'index'])->name('learn.index');
         Route::get('belajar/tugas', [LearningController::class, 'tasks'])->name('learn.tasks');
         Route::get('belajar/materi', [LearningController::class, 'materials'])->name('learn.materials');
+    });
+
+    // Pusat dokumen (P2)
+    Route::middleware('permission:documents.view')->group(function () {
+        Route::get('dokumen', [DocumentController::class, 'index'])->name('documents.index');
+        Route::get('dokumen/{document}/lihat', [DocumentController::class, 'preview'])->name('documents.preview');
+        Route::get('dokumen/{document}/unduh', [DocumentController::class, 'download'])->name('documents.download');
+    });
+    Route::middleware(['permission:documents.manage', 'throttle:20,1'])->group(function () {
+        Route::post('dokumen', [DocumentController::class, 'store'])->name('documents.store');
+        Route::put('dokumen/{document}', [DocumentController::class, 'update'])->name('documents.update');
+        Route::delete('dokumen/{document}', [DocumentController::class, 'destroy'])->name('documents.destroy');
     });
 
     // Kuis daring (AK-04)
