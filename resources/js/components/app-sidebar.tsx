@@ -13,6 +13,7 @@ import {
     ClipboardCheck,
     ClipboardList,
     Contact,
+    DoorOpen,
     FileSpreadsheet,
     Fingerprint,
     FolderOpen,
@@ -34,6 +35,7 @@ import {
     NotebookPen,
     NotebookTabs,
     Network,
+    Package,
     Percent,
     Scale,
     School,
@@ -45,6 +47,7 @@ import {
     UserPlus,
     Users,
     UsersRound,
+    Wrench,
     Wallet,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
@@ -83,6 +86,9 @@ const iconMap: Record<string, LucideIcon> = {
     calendar: CalendarDays,
     services: HandHelping,
     documents: FolderOpen,
+    'damage-reports': Wrench,
+    rooms: DoorOpen,
+    inventories: Package,
     'services-manage': Inbox,
     'staff-attendance': Fingerprint,
     'staff-attendance-recap': CalendarCheck,

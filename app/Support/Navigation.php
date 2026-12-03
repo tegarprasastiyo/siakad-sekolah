@@ -108,6 +108,14 @@ class Navigation
                 ],
             ],
             [
+                'label' => 'Sarpras',
+                'items' => [
+                    ['key' => 'damage-reports', 'title' => 'Laporan Kerusakan', 'href' => '/sarpras/kerusakan', 'permission' => 'damage_reports.create'],
+                    ['key' => 'rooms', 'title' => 'Ruang', 'href' => '/sarpras/ruang', 'permission' => 'facilities.view'],
+                    ['key' => 'inventories', 'title' => 'Inventaris', 'href' => '/sarpras/inventaris', 'permission' => 'facilities.view'],
+                ],
+            ],
+            [
                 'label' => 'PMB',
                 'items' => [
                     ['key' => 'pmb', 'title' => 'Pendaftaran Baru', 'href' => '/pmb-admin', 'permission' => 'pmb.view'],

@@ -100,6 +100,12 @@ class RolePermissionSeeder extends Seeder
             'waka', 'kepegawaian', 'bkk', 'murid', 'orang_tua',
         ]],
         'documents.manage' => ['documents', 'Mengelola Pusat Dokumen', ['operator', 'tata_usaha', 'kepala_sekolah', 'waka']],
+        'facilities.view' => ['facilities', 'Melihat Data Sarpras', ['kepala_sekolah', 'waka', 'operator']],
+        'facilities.manage' => ['facilities', 'Mengelola Sarpras & Memproses Laporan Kerusakan', ['waka', 'operator']],
+        'damage_reports.create' => ['facilities', 'Melaporkan Kerusakan Sarpras', [
+            'kepala_sekolah', 'operator', 'guru', 'wali_kelas', 'bk', 'bendahara',
+            'tata_usaha', 'kepegawaian', 'bkk', 'waka',
+        ]],
     ];
 
     private const ACTION_LABELS = [

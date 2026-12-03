@@ -8,6 +8,7 @@ use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\ClassController;
 use App\Http\Controllers\CounselingController;
+use App\Http\Controllers\DamageReportController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DisciplineController;
 use App\Http\Controllers\DocumentController;
@@ -20,6 +21,7 @@ use App\Http\Controllers\GradeWeightController;
 use App\Http\Controllers\GtkController;
 use App\Http\Controllers\GuardianController;
 use App\Http\Controllers\HomeroomController;
+use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LearningController;
@@ -41,6 +43,7 @@ use App\Http\Controllers\PromotionController;
 use App\Http\Controllers\PublicNewsController;
 use App\Http\Controllers\QuizController;
 use App\Http\Controllers\ReportCardController;
+use App\Http\Controllers\RoomController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\SchoolLetterController;
 use App\Http\Controllers\SchoolSettingController;
@@ -305,6 +308,26 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('dokumen', [DocumentController::class, 'store'])->name('documents.store');
         Route::put('dokumen/{document}', [DocumentController::class, 'update'])->name('documents.update');
         Route::delete('dokumen/{document}', [DocumentController::class, 'destroy'])->name('documents.destroy');
+    });
+
+    // Sarpras (P2): ruang, inventaris, laporan kerusakan
+    Route::middleware('permission:facilities.view')->group(function () {
+        Route::get('sarpras/ruang', [RoomController::class, 'index'])->name('rooms.index');
+        Route::get('sarpras/inventaris', [InventoryController::class, 'index'])->name('inventories.index');
+    });
+    Route::middleware(['permission:facilities.manage', 'throttle:60,1'])->group(function () {
+        Route::post('sarpras/ruang', [RoomController::class, 'store'])->name('rooms.store');
+        Route::put('sarpras/ruang/{room}', [RoomController::class, 'update'])->name('rooms.update');
+        Route::delete('sarpras/ruang/{room}', [RoomController::class, 'destroy'])->name('rooms.destroy');
+        Route::post('sarpras/inventaris', [InventoryController::class, 'store'])->name('inventories.store');
+        Route::put('sarpras/inventaris/{inventory}', [InventoryController::class, 'update'])->name('inventories.update');
+        Route::delete('sarpras/inventaris/{inventory}', [InventoryController::class, 'destroy'])->name('inventories.destroy');
+        Route::put('sarpras/kerusakan/{damageReport}', [DamageReportController::class, 'update'])->name('damage-reports.update');
+    });
+    Route::middleware('permission:damage_reports.create')->group(function () {
+        Route::get('sarpras/kerusakan', [DamageReportController::class, 'index'])->name('damage-reports.index');
+        Route::middleware('throttle:10,1')->post('sarpras/kerusakan', [DamageReportController::class, 'store'])->name('damage-reports.store');
+        Route::delete('sarpras/kerusakan/{damageReport}', [DamageReportController::class, 'destroy'])->name('damage-reports.destroy');
     });
 
     // Kuis daring (AK-04)
