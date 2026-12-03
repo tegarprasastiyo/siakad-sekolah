@@ -2,19 +2,23 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\SchoolLetter;
+use App\Models\AcademicYear;
 use App\Models\LetterTemplate;
+use App\Models\SchoolLetter;
 use App\Models\SchoolSetting;
+use App\Models\ServiceRequest;
 use App\Models\Student;
 use App\Models\Teacher;
 use App\Services\ActivityLogger;
 use App\Support\TataUsahaScope;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
-use Illuminate\Http\JsonResponse;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -66,9 +70,18 @@ class SchoolLetterController extends Controller
         ]);
     }
 
-    public function compose(): Response
+    public function compose(Request $request): Response
     {
         $setting = SchoolSetting::current();
+        $serviceRequest = null;
+        if ($request->filled('layanan') && $request->user()->hasPermissionTo('service_requests.process')) {
+            $serviceRequest = ServiceRequest::with('student.schoolClass:id,name')
+                ->whereKey((int) $request->query('layanan'))
+                ->whereIn('status', ['diajukan', 'diproses'])
+                ->whereNull('school_letter_id')
+                ->first();
+        }
+        $requestStudent = $serviceRequest?->student;
         $headmaster = $setting->headmaster
             ? Teacher::query()->where('name', $setting->headmaster)->first()
             : null;
@@ -76,7 +89,18 @@ class SchoolLetterController extends Controller
         return Inertia::render('letters/compose', [
             'templates' => LetterTemplate::query()->where('is_active', true)->orderBy('name')->get(['id', 'code', 'name', 'description', 'subject_template', 'body_template']),
             'sequence_counts' => SchoolLetter::query()->where('type', 'keluar')->whereNotNull('template_key')->selectRaw('YEAR(letter_date) as year, COUNT(*) as total')->groupByRaw('YEAR(letter_date)')->pluck('total', 'year'),
-            'students' => [],
+            'students' => $requestStudent ? [[
+                'id' => $requestStudent->id,
+                'name' => $requestStudent->name,
+                'nis' => $requestStudent->nis,
+                'class_name' => $requestStudent->schoolClass?->name,
+            ]] : [],
+            'prefill' => $serviceRequest ? [
+                'service_request_id' => $serviceRequest->id,
+                'template_code' => ServiceRequest::LETTER_TEMPLATES[$serviceRequest->type] ?? null,
+                'student_id' => (string) $serviceRequest->student_id,
+                'purpose' => $serviceRequest->purpose,
+            ] : null,
             'school' => [
                 'name' => $setting->school_name,
                 'npsn' => $setting->npsn,
@@ -89,7 +113,7 @@ class SchoolLetterController extends Controller
                 'letterhead_legal' => $setting->letterhead_legal,
                 'headmaster' => $setting->headmaster,
                 'headmaster_nuptk' => $headmaster?->nuptk,
-                'active_year' => \App\Models\AcademicYear::query()->active()->orderByDesc('start_date')->value('name'),
+                'active_year' => AcademicYear::query()->active()->orderByDesc('start_date')->value('name'),
             ],
         ]);
     }
@@ -124,9 +148,25 @@ class SchoolLetterController extends Controller
     {
         TataUsahaScope::assertLetter($request->user(), $letter);
         abort_unless($letter->template_key && is_array($letter->letter_data), 404);
+
+        return Inertia::render('letters/print', self::printProps($letter));
+    }
+
+    /**
+     * Data cetak surat digital; surat yang sudah terbit membawa tautan verifikasi bertanda tangan (LS-04).
+     *
+     * @return array<string, mixed>
+     */
+    public static function printProps(SchoolLetter $letter, ?string $backUrl = null): array
+    {
+        abort_unless($letter->template_key && is_array($letter->letter_data), 404);
         $setting = SchoolSetting::current();
 
-        return Inertia::render('letters/print', [
+        return [
+            'backUrl' => $backUrl,
+            'verify_url' => $letter->status === 'terkirim'
+                ? URL::signedRoute('letters.verify', ['letter' => $letter->id])
+                : null,
             'letter' => [
                 'id' => $letter->id,
                 'number' => $letter->letter_number,
@@ -145,6 +185,20 @@ class SchoolLetterController extends Controller
                 'letterhead_address' => $setting->letterhead_address,
                 'letterhead_legal' => $setting->letterhead_legal,
             ],
+        ];
+    }
+
+    /** Halaman publik dari QR surat: hanya nomor, tanggal, perihal, dan status terbit. */
+    public function verify(SchoolLetter $letter): Response
+    {
+        return Inertia::render('letters/verify', [
+            'school' => SchoolSetting::current()->school_name,
+            'valid' => $letter->status === 'terkirim' && $letter->template_key !== null,
+            'letter' => $letter->status === 'terkirim' ? [
+                'number' => $letter->letter_number,
+                'date' => $letter->letter_date?->toDateString(),
+                'subject' => $letter->subject,
+            ] : null,
         ]);
     }
 
@@ -175,7 +229,17 @@ class SchoolLetterController extends Controller
             'signer_title' => ['required', 'string', 'max:150'],
             'values' => ['nullable', 'array'],
             'values.*' => ['nullable', 'string', 'max:2000'],
+            'service_request_id' => ['nullable', 'integer', 'exists:service_requests,id'],
         ]);
+        if (! empty($data['service_request_id']) && ! $request->user()->hasPermissionTo('service_requests.process')) {
+            abort(403);
+        }
+        if (! empty($data['service_request_id'])) {
+            $linked = ServiceRequest::find($data['service_request_id']);
+            if ($linked === null || ! $linked->isOpen() || $linked->school_letter_id !== null || (int) ($data['student_id'] ?? 0) !== $linked->student_id) {
+                throw ValidationException::withMessages(['student_id' => 'Surat untuk pengajuan layanan harus memakai siswa pemohon, dan pengajuan masih terbuka.']);
+            }
+        }
 
         $template = LetterTemplate::query()->where('code', $data['template_code'])->where('is_active', true)->firstOrFail();
         preg_match_all('/{{\s*([a-zA-Z0-9_]+)\s*}}/', $template->subject_template.' '.$template->body_template, $matches);
@@ -195,7 +259,7 @@ class SchoolLetterController extends Controller
             throw ValidationException::withMessages(['guardian_id' => 'Orang tua/wali tersebut tidak terhubung dengan siswa yang dipilih.']);
         }
         $setting = SchoolSetting::current();
-        $studentYear = $student?->schoolClass?->academicYear?->name ?? \App\Models\AcademicYear::query()->active()->orderByDesc('start_date')->value('name');
+        $studentYear = $student?->schoolClass?->academicYear?->name ?? AcademicYear::query()->active()->orderByDesc('start_date')->value('name');
         $values = [
             'nama_siswa' => $student?->name ?? '', 'nis' => $student?->nis ?? '', 'nisn' => $student?->nisn ?? '',
             'jenis_kelamin' => $student ? ($student->gender === 'P' ? 'Perempuan' : 'Laki-laki') : '',
@@ -206,10 +270,12 @@ class SchoolLetterController extends Controller
             'keperluan' => $data['purpose'] ?? '', 'hari_tanggal' => '', 'waktu' => '', 'tempat' => '',
             'nama_petugas' => '', 'jabatan_petugas' => '', 'uraian_tugas' => '',
             'nama_penandatangan' => $data['signer_name'], 'jabatan_penandatangan' => $data['signer_title'],
-            'tanggal_surat' => \Illuminate\Support\Carbon::parse($data['letter_date'])->format('d/m/Y'),
+            'tanggal_surat' => Carbon::parse($data['letter_date'])->format('d/m/Y'),
         ];
         foreach (($data['values'] ?? []) as $key => $value) {
-            if (array_key_exists($key, $values)) $values[$key] = trim((string) $value);
+            if (array_key_exists($key, $values)) {
+                $values[$key] = trim((string) $value);
+            }
         }
         $render = fn (string $text) => preg_replace_callback('/{{\s*([a-zA-Z0-9_]+)\s*}}/', fn ($match) => $values[$match[1]] ?? '', $text);
         $subject = $render($template->subject_template);
@@ -218,15 +284,15 @@ class SchoolLetterController extends Controller
         if ($data['numbering_mode'] === 'manual') {
             $number = trim($data['manual_number']);
         } else {
-            $numberingSequence = SchoolLetter::query()->where('type', 'keluar')->whereNotNull('template_key')->whereYear('letter_date', \Illuminate\Support\Carbon::parse($data['letter_date'])->year)->count() + 1;
+            $numberingSequence = SchoolLetter::query()->where('type', 'keluar')->whereNotNull('template_key')->whereYear('letter_date', Carbon::parse($data['letter_date'])->year)->count() + 1;
             do {
-                $number = sprintf('%03d / %s / %s / %s / %s', $numberingSequence++, $data['classification_code'], trim($data['unit_code']), $this->romanMonth((int) \Illuminate\Support\Carbon::parse($data['letter_date'])->format('n')), \Illuminate\Support\Carbon::parse($data['letter_date'])->format('Y'));
+                $number = sprintf('%03d / %s / %s / %s / %s', $numberingSequence++, $data['classification_code'], trim($data['unit_code']), $this->romanMonth((int) Carbon::parse($data['letter_date'])->format('n')), Carbon::parse($data['letter_date'])->format('Y'));
             } while (SchoolLetter::query()->where('letter_number', $number)->exists());
             $numberingSequence--;
         }
 
         $year = $studentYear
-            ?? ((int) \Illuminate\Support\Carbon::parse($data['letter_date'])->format('Y')).'/'.((int) \Illuminate\Support\Carbon::parse($data['letter_date'])->format('Y') + 1);
+            ?? ((int) Carbon::parse($data['letter_date'])->format('Y')).'/'.((int) Carbon::parse($data['letter_date'])->format('Y') + 1);
 
         $letter = SchoolLetter::create([
             'type' => 'keluar',
@@ -284,6 +350,16 @@ class SchoolLetterController extends Controller
         ]);
 
         ActivityLogger::log('create', "Membuat {$template->name} ({$number})", $letter, 'letters');
+
+        if (! empty($data['service_request_id'])) {
+            try {
+                ServiceRequestController::attachLetter((int) $data['service_request_id'], $letter, $student?->id, $request->user());
+            } catch (ValidationException $e) {
+                // Pengajuan berubah di antara pemeriksaan awal dan penautan: jangan tinggalkan surat yatim.
+                $letter->delete();
+                throw $e;
+            }
+        }
 
         return redirect()->route('letters.digital.print', $letter);
     }

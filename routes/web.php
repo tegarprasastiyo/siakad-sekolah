@@ -41,6 +41,7 @@ use App\Http\Controllers\ReportCardController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\SchoolLetterController;
 use App\Http\Controllers\SchoolSettingController;
+use App\Http\Controllers\ServiceRequestController;
 use App\Http\Controllers\StaffAttendanceController;
 use App\Http\Controllers\StaffController;
 use App\Http\Controllers\StudentController;
@@ -66,6 +67,11 @@ Route::get('organization-photo/{filename}', [OrganizationStructureController::cl
 Route::get('kwitansi/{payment}/verifikasi', [PaymentController::class, 'verify'])
     ->middleware(['signed', 'throttle:30,1'])
     ->name('receipts.verify');
+
+// LS-04: verifikasi surat dari QR; tautan bertanda tangan, tanpa login.
+Route::get('surat/{letter}/verifikasi', [SchoolLetterController::class, 'verify'])
+    ->middleware(['signed', 'throttle:30,1'])
+    ->name('letters.verify');
 
 Route::prefix('pmb')->name('pmb.')->group(function () {
     Route::get('/', [PmbController::class, 'index'])->name('landing');
@@ -190,6 +196,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware('permission:violation_types.create')->post('bk/jenis-pelanggaran', [ViolationTypeController::class, 'store'])->name('violation-types.store');
     Route::middleware('permission:violation_types.update')->put('bk/jenis-pelanggaran/{violationType}', [ViolationTypeController::class, 'update'])->name('violation-types.update');
     Route::middleware('permission:violation_types.delete')->delete('bk/jenis-pelanggaran/{violationType}', [ViolationTypeController::class, 'destroy'])->name('violation-types.destroy');
+
+    // Layanan siswa (LS-01..04)
+    Route::middleware('permission:service_requests.create')->get('layanan', [ServiceRequestController::class, 'index'])->name('services.index');
+    Route::middleware(['permission:service_requests.create', 'throttle:5,1'])->post('layanan', [ServiceRequestController::class, 'store'])->name('services.store');
+    Route::middleware('permission:service_requests.process')->get('layanan/kelola', [ServiceRequestController::class, 'manage'])->name('services.manage');
+    Route::middleware('permission:service_requests.process')->post('layanan/{serviceRequest}/proses', [ServiceRequestController::class, 'process'])->name('services.process');
+    Route::middleware('permission:service_requests.process')->post('layanan/{serviceRequest}/tolak', [ServiceRequestController::class, 'reject'])->name('services.reject');
+    Route::middleware('permission:service_requests.process')->post('layanan/{serviceRequest}/selesai', [ServiceRequestController::class, 'complete'])->name('services.complete');
+    Route::middleware('permission:service_requests.create')->get('layanan/{serviceRequest}/surat', [ServiceRequestController::class, 'letter'])->name('services.letter');
 
     // Presensi GTK (AK-03)
     Route::middleware('permission:staff_attendance.self')->get('presensi-gtk', [StaffAttendanceController::class, 'index'])->name('staff-attendance.index');

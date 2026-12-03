@@ -48,8 +48,16 @@ type Props = {
     students: StudentSummary[];
     school: School;
     sequence_counts: Record<string, number>;
+    /** LS-02: surat dibuat dari pengajuan layanan siswa. */
+    prefill?: {
+        service_request_id: number;
+        template_code: string | null;
+        student_id: string;
+        purpose: string;
+    } | null;
 };
 type FormData = {
+    service_request_id: string;
     template_code: string;
     student_id: string;
     guardian_id: string;
@@ -157,28 +165,41 @@ export default function ComposeLetterPage({
     students,
     school,
     sequence_counts,
+    prefill = null,
 }: Props) {
     const [search, setSearch] = useState('');
     const [studentOptions, setStudentOptions] = useState(students);
     const [lookupLoading, setLookupLoading] = useState(false);
     const [selectedStudent, setSelectedStudent] =
-        useState<StudentSummary | null>(null);
+        useState<StudentSummary | null>(
+            prefill
+                ? (students.find(
+                      (item) => String(item.id) === prefill.student_id,
+                  ) ?? null)
+                : null,
+        );
+    const prefillTemplate =
+        prefill?.template_code &&
+        templates.some((item) => item.code === prefill.template_code)
+            ? prefill.template_code
+            : null;
     const form = useForm<FormData>({
-        template_code: templates[0]?.code ?? '',
-        student_id: '',
+        service_request_id: prefill ? String(prefill.service_request_id) : '',
+        template_code: prefillTemplate ?? templates[0]?.code ?? '',
+        student_id: prefill?.student_id ?? '',
         guardian_id: '',
         letter_date: today(),
         paper_size: 'legal',
         numbering_mode: 'automatic',
         classification_code:
-            templates[0]?.code === 'undangan_wali'
+            (prefillTemplate ?? templates[0]?.code) === 'undangan_wali'
                 ? '400.3.5.02'
-                : templates[0]?.code === 'surat_tugas'
+                : (prefillTemplate ?? templates[0]?.code) === 'surat_tugas'
                   ? '400.3.5.08'
                   : '400.3.5.09',
         unit_code: 'SMK AS SYIFA',
         manual_number: '',
-        purpose: 'melengkapi persyaratan administrasi',
+        purpose: prefill?.purpose ?? 'melengkapi persyaratan administrasi',
         signer_name: school.headmaster ?? '',
         signer_title: 'Kepala Sekolah',
         values: {},
@@ -380,6 +401,20 @@ export default function ComposeLetterPage({
                         </CardHeader>
                         <CardContent>
                             <form onSubmit={submit} className="space-y-5">
+                                {prefill && (
+                                    <div className="rounded-md border border-dashed bg-muted/40 px-3 py-2 text-sm">
+                                        Surat ini dibuat untuk pengajuan layanan
+                                        #{prefill.service_request_id}. Setelah
+                                        disimpan, pengajuan tertaut otomatis;
+                                        tandai surat diterbitkan lalu selesaikan
+                                        pengajuannya.
+                                        {form.errors.service_request_id && (
+                                            <p className="mt-1 text-sm text-red-600 dark:text-red-400">
+                                                {form.errors.service_request_id}
+                                            </p>
+                                        )}
+                                    </div>
+                                )}
                                 <div className="grid gap-2">
                                     <Label htmlFor="template">
                                         1. Pilih format

@@ -25,6 +25,7 @@ class Navigation
                 'items' => [
                     ['key' => 'dashboard', 'title' => 'Dashboard', 'href' => '/dashboard'],
                     ['key' => 'calendar', 'title' => 'Kalender Akademik', 'href' => '/kalender', 'permission' => 'calendar.view'],
+                    ['key' => 'services', 'title' => 'Layanan Siswa', 'href' => '/layanan', 'permission' => 'service_requests.create'],
                     ['key' => 'management-reports', 'title' => 'Laporan Manajemen', 'href' => '/reports/management', 'roles' => ['operator', 'kepala_sekolah']],
                 ],
             ],
@@ -99,6 +100,7 @@ class Navigation
             [
                 'label' => 'Tata Usaha',
                 'items' => [
+                    ['key' => 'services-manage', 'title' => 'Pengajuan Layanan', 'href' => '/layanan/kelola', 'permission' => 'service_requests.process'],
                     ['key' => 'letters', 'title' => 'Surat Masuk & Keluar', 'href' => '/letters', 'permission' => 'letters.view'],
                 ],
             ],

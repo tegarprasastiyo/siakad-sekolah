@@ -90,6 +90,8 @@ class RolePermissionSeeder extends Seeder
         ]],
         'staff_attendance.view' => ['staff_attendance', 'Melihat Rekap Presensi GTK', ['kepegawaian', 'kepala_sekolah']],
         'staff_attendance.manage' => ['staff_attendance', 'Mencatat Izin/Sakit/Dinas GTK', ['kepegawaian']],
+        'service_requests.create' => ['service_requests', 'Mengajukan Layanan Siswa', ['murid', 'orang_tua']],
+        'service_requests.process' => ['service_requests', 'Memproses Layanan Siswa', ['tata_usaha', 'operator']],
     ];
 
     private const ACTION_LABELS = [

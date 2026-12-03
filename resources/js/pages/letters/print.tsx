@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import ActiveCertificateBody from '@/components/letters/active-certificate-body';
 import LetterSignature from '@/components/letters/letter-signature';
 import Letterhead from '@/components/letters/letterhead';
+import QrCode from '@/components/pmb/qr-code';
 
 type PrintLetter = {
     id: number;
@@ -47,6 +48,9 @@ type PrintLetter = {
     signer_nuptk: string | null;
 };
 type Props = {
+    /** Diisi saat pemohon layanan membuka suratnya: tombol terbit disembunyikan. */
+    backUrl?: string | null;
+    verify_url?: string | null;
     letter: PrintLetter;
     school: {
         name: string;
@@ -258,7 +262,12 @@ async function downloadWordDocument(
     URL.revokeObjectURL(url);
 }
 
-export default function PrintLetterPage({ letter, school }: Props) {
+export default function PrintLetterPage({
+    letter,
+    school,
+    backUrl = null,
+    verify_url = null,
+}: Props) {
     const paperRef = useRef<HTMLElement>(null);
     const address = letter.school_address || school.address || '—';
     const city = (letter.school_city || school.city || 'Kisaran')
@@ -327,28 +336,30 @@ export default function PrintLetterPage({ letter, school }: Props) {
             <div className="letter-print-shell min-h-screen bg-slate-100 px-3 py-5 sm:px-6">
                 <div className="letter-screen-actions mx-auto mb-4 flex max-w-[216mm] flex-wrap items-center justify-between gap-3">
                     <Button asChild variant="outline">
-                        <Link href="/letters">
+                        <Link href={backUrl ?? '/letters'}>
                             <ArrowLeft className="mr-2 size-4" />
-                            Agenda surat
+                            {backUrl ? 'Kembali' : 'Agenda surat'}
                         </Link>
                     </Button>
                     <div className="flex flex-wrap gap-2">
-                        <Button
-                            variant="outline"
-                            onClick={() =>
-                                router.post(
-                                    `/letters/${letter.id}/terbit`,
-                                    {},
-                                    { preserveScroll: true },
-                                )
-                            }
-                            disabled={letter.status === 'terkirim'}
-                        >
-                            <Check className="mr-2 size-4" />
-                            {letter.status === 'terkirim'
-                                ? 'Sudah diterbitkan'
-                                : 'Tandai diterbitkan'}
-                        </Button>
+                        {!backUrl && (
+                            <Button
+                                variant="outline"
+                                onClick={() =>
+                                    router.post(
+                                        `/letters/${letter.id}/terbit`,
+                                        {},
+                                        { preserveScroll: true },
+                                    )
+                                }
+                                disabled={letter.status === 'terkirim'}
+                            >
+                                <Check className="mr-2 size-4" />
+                                {letter.status === 'terkirim'
+                                    ? 'Sudah diterbitkan'
+                                    : 'Tandai diterbitkan'}
+                            </Button>
+                        )}
                         <Button
                             variant="outline"
                             onClick={() =>
@@ -522,6 +533,20 @@ export default function PrintLetterPage({ letter, school }: Props) {
                                 <p className="ml-4">1. Arsip</p>
                             </div>
                         </>
+                    )}
+
+                    {verify_url && (
+                        <div className="mt-6 flex items-center gap-3 text-[8pt]">
+                            <QrCode
+                                value={verify_url}
+                                size={72}
+                                alt="Kode QR verifikasi surat"
+                            />
+                            <p className="max-w-[70mm]">
+                                Pindai kode ini untuk memeriksa keaslian surat
+                                di situs sekolah.
+                            </p>
+                        </div>
                     )}
                 </article>
             </div>
