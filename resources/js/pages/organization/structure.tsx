@@ -1,5 +1,4 @@
 import { Head, router, useForm } from '@inertiajs/react';
-import type { ReactNode } from 'react';
 import {
     Building2,
     Camera,
@@ -15,10 +14,11 @@ import {
     X,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import Heading from '@/components/heading';
+import StatCard from '@/components/stat-card';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { SiakadDashboardLayout } from '@/layouts/app/siakad-dashboard-layout';
 
 type Person = {
     title: string;
@@ -310,10 +310,10 @@ function RosterPhotoCard({
                     </span>
                 )}
                 <div className="min-w-0 flex-1">
-                    <p className="text-[11px] font-semibold tracking-[0.12em] text-primary uppercase">
+                    <p className="text-xs font-semibold tracking-wide text-primary uppercase">
                         {person.title}
                     </p>
-                    <p className="mt-1 text-sm leading-snug font-semibold break-words sm:text-[15px]">
+                    <p className="mt-1 text-sm leading-snug font-semibold break-words sm:text-base">
                         {person.name}
                     </p>
                     {canEdit && (
@@ -430,90 +430,61 @@ export default function OrganizationStructurePage({
     return (
         <>
             <Head title="Struktur Organisasi" />
-            <div className="mx-auto max-w-[1440px] space-y-6 px-4 py-5 pb-8 sm:px-6 lg:px-8">
-                <header className="dashboard-glass-panel overflow-hidden rounded-2xl shadow-sm">
-                    <div className="flex flex-col justify-between gap-5 border-l-4 border-primary p-5 sm:flex-row sm:items-center sm:p-7">
-                        <div className="min-w-0">
-                            <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">
-                                Data Master{' '}
-                                <span className="px-1 text-muted-foreground">
-                                    /
-                                </span>{' '}
-                                Profil Sekolah
-                            </p>
-                            <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
-                                Struktur Organisasi
-                            </h1>
-                            <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
-                                Atur bagan sekolah dan foto personel. Data Guru,
-                                Satpam, dan CS mengikuti daftar aktif dari Data
-                                Master.
-                            </p>
-                        </div>
-                        {canEdit &&
-                            (editing ? (
-                                <div className="flex shrink-0 gap-2">
-                                    <Button
-                                        variant="outline"
-                                        onClick={() => {
-                                            form.setData(
-                                                'structure',
-                                                structure,
-                                            );
-                                            setUnsaved(false);
-                                            setEditing(false);
-                                        }}
-                                    >
-                                        <X className="mr-2 size-4" />
-                                        Batal
-                                    </Button>
-                                    <Button
-                                        onClick={save}
-                                        disabled={form.processing}
-                                    >
-                                        <Save className="mr-2 size-4" />
-                                        {form.processing
-                                            ? 'Menyimpan…'
-                                            : 'Simpan perubahan'}
-                                    </Button>
-                                </div>
-                            ) : (
+            <div className="flex flex-col gap-4 p-4">
+                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+                    <Heading
+                        variant="small"
+                        title="Struktur Organisasi"
+                        description="Atur bagan sekolah dan foto personel. Data Guru, Satpam, dan CS mengikuti daftar aktif dari Data Master."
+                    />
+                    {canEdit &&
+                        (editing ? (
+                            <div className="flex shrink-0 gap-2">
                                 <Button
-                                    className="shrink-0"
-                                    onClick={() => setEditing(true)}
+                                    variant="outline"
+                                    onClick={() => {
+                                        form.setData('structure', structure);
+                                        setUnsaved(false);
+                                        setEditing(false);
+                                    }}
                                 >
-                                    <Pencil className="mr-2 size-4" />
-                                    Edit struktur
+                                    <X className="mr-2 size-4" />
+                                    Batal
                                 </Button>
-                            ))}
-                    </div>
-                    <div className="grid grid-cols-3 divide-x border-t bg-muted/20">
-                        <div className="px-4 py-3 sm:px-6">
-                            <p className="text-xl font-semibold tabular-nums">
-                                {teachers.length}
-                            </p>
-                            <p className="mt-0.5 text-xs text-muted-foreground">
-                                Guru aktif
-                            </p>
-                        </div>
-                        <div className="px-4 py-3 sm:px-6">
-                            <p className="text-xl font-semibold tabular-nums">
-                                {satpamCount}
-                            </p>
-                            <p className="mt-0.5 text-xs text-muted-foreground">
-                                Satpam aktif
-                            </p>
-                        </div>
-                        <div className="px-4 py-3 sm:px-6">
-                            <p className="text-xl font-semibold tabular-nums">
-                                {csCount}
-                            </p>
-                            <p className="mt-0.5 text-xs text-muted-foreground">
-                                CS aktif
-                            </p>
-                        </div>
-                    </div>
-                </header>
+                                <Button
+                                    onClick={save}
+                                    disabled={form.processing}
+                                >
+                                    <Save className="mr-2 size-4" />
+                                    {form.processing
+                                        ? 'Menyimpan…'
+                                        : 'Simpan perubahan'}
+                                </Button>
+                            </div>
+                        ) : (
+                            <Button
+                                className="shrink-0"
+                                onClick={() => setEditing(true)}
+                            >
+                                <Pencil className="mr-2 size-4" />
+                                Edit struktur
+                            </Button>
+                        ))}
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-3">
+                    <StatCard
+                        icon={GraduationCap}
+                        label="Guru aktif"
+                        value={teachers.length}
+                    />
+                    <StatCard
+                        icon={ShieldCheck}
+                        label="Satpam aktif"
+                        value={satpamCount}
+                    />
+                    <StatCard icon={Users} label="CS aktif" value={csCount} />
+                </div>
 
                 <nav
                     aria-label="Navigasi struktur organisasi"
@@ -539,7 +510,7 @@ export default function OrganizationStructurePage({
                 <section
                     id="pimpinan"
                     aria-labelledby="leadership-title"
-                    className="dashboard-glass-panel scroll-mt-24 space-y-5 rounded-2xl p-4 sm:p-6"
+                    className="scroll-mt-24 space-y-5 rounded-xl border bg-card p-4 text-card-foreground shadow-sm sm:p-6"
                 >
                     <SectionHeading
                         id="leadership-title"
@@ -598,7 +569,7 @@ export default function OrganizationStructurePage({
                 <section
                     id="wakil"
                     aria-labelledby="vice-title"
-                    className="dashboard-glass-panel scroll-mt-24 space-y-5 rounded-2xl p-4 sm:p-6"
+                    className="scroll-mt-24 space-y-5 rounded-xl border bg-card p-4 text-card-foreground shadow-sm sm:p-6"
                 >
                     <SectionHeading
                         id="vice-title"
@@ -665,7 +636,7 @@ export default function OrganizationStructurePage({
                 <section
                     id="unit-kerja"
                     aria-labelledby="units-title"
-                    className="dashboard-glass-panel scroll-mt-24 space-y-5 rounded-2xl p-4 sm:p-6"
+                    className="scroll-mt-24 space-y-5 rounded-xl border bg-card p-4 text-card-foreground shadow-sm sm:p-6"
                 >
                     <SectionHeading
                         id="units-title"
@@ -844,7 +815,7 @@ export default function OrganizationStructurePage({
                 <section
                     id="guru"
                     aria-labelledby="teachers-title"
-                    className="dashboard-glass-panel scroll-mt-24 space-y-5 rounded-2xl p-4 sm:p-6"
+                    className="scroll-mt-24 space-y-5 rounded-xl border bg-card p-4 text-card-foreground shadow-sm sm:p-6"
                 >
                     <SectionHeading
                         id="teachers-title"
@@ -877,7 +848,7 @@ export default function OrganizationStructurePage({
                 <section
                     id="layanan"
                     aria-labelledby="support-title"
-                    className="dashboard-glass-panel scroll-mt-24 space-y-5 rounded-2xl p-4 sm:p-6"
+                    className="scroll-mt-24 space-y-5 rounded-xl border bg-card p-4 text-card-foreground shadow-sm sm:p-6"
                 >
                     <SectionHeading
                         id="support-title"
@@ -950,11 +921,8 @@ export default function OrganizationStructurePage({
     );
 }
 
-OrganizationStructurePage.layout = (page: ReactNode) => (
-    <SiakadDashboardLayout
-        title="Struktur Organisasi"
-        section="Data Master / Profil Sekolah"
-    >
-        {page}
-    </SiakadDashboardLayout>
-);
+OrganizationStructurePage.layout = {
+    breadcrumbs: [
+        { title: 'Struktur Organisasi', href: '/struktur-organisasi' },
+    ],
+};
