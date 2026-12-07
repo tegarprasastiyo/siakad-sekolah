@@ -94,7 +94,7 @@ type NavigationPage = {
     };
 };
 
-const iconMap: Record<string, LucideIcon> = {
+export const iconMap: Record<string, LucideIcon> = {
     dashboard: LayoutGrid,
     'parent-children': HeartHandshake,
     'parent-invoices': Wallet,

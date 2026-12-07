@@ -23,6 +23,7 @@ import {
     UserCog,
     UserRound,
 } from 'lucide-react';
+import { iconMap } from '@/components/app-sidebar';
 import { SiakadDashboardLayout } from '@/layouts/app/siakad-dashboard-layout';
 import { cn } from '@/lib/utils';
 import { dashboard } from '@/routes';
@@ -606,7 +607,10 @@ function QuickLinksPanel({
             ) : (
                 <div className="px-3 pb-3">
                     {items.slice(0, 6).map((item) => {
-                        const Icon = quickLinkIcons[item.key] ?? ArrowUpRight;
+                        const Icon =
+                            iconMap[item.key] ??
+                            quickLinkIcons[item.key] ??
+                            ArrowUpRight;
 
                         return (
                             <Link
@@ -826,11 +830,13 @@ function AdminDashboard(props: PageProps & { user?: { name: string } }) {
 
 function SimpleDashboard(props: PageProps & { user?: { name: string } }) {
     const schoolName = props.school?.school_name ?? 'SMKS As Syifa Kisaran';
-    const quickActions = (props.quickActions ?? []).map((action, index) => ({
-        label: action.title,
-        href: action.href,
-        key: 'action-' + index,
-    }));
+    const quickActions = props.quickLinks?.length
+        ? props.quickLinks
+        : (props.quickActions ?? []).map((action, index) => ({
+              label: action.title,
+              href: action.href,
+              key: 'action-' + index,
+          }));
     const action = props.quickActions?.[0]
         ? {
               label: props.quickActions[0].title,

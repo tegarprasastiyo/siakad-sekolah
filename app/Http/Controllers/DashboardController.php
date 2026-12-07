@@ -15,6 +15,7 @@ use App\Models\StudyGroup;
 use App\Models\Subject;
 use App\Models\Teacher;
 use App\Models\User;
+use App\Support\Navigation;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -60,6 +61,7 @@ class DashboardController extends Controller
                 'semester' => $academicYear->semester,
             ] : null,
             'quickActions' => $this->quickActions($user),
+            'quickLinks' => $this->quickLinks($user),
             'appInfo' => $this->appInfo($academicYear),
         ];
 
@@ -68,7 +70,6 @@ class DashboardController extends Controller
             $data['schoolProfile'] = $this->schoolProfile();
             $data['dataSummary'] = $this->dataSummary();
             $data['majorSummary'] = $this->majorSummary($academicYear);
-            $data['quickLinks'] = $this->quickLinks($user);
         }
 
         if ($user->hasPermissionTo('announcements.view')) {
@@ -251,23 +252,56 @@ class DashboardController extends Controller
     }
 
     /**
+     * Menu utama tiap role, diurutkan dari role paling luas. Kunci = `key` di Navigation.
+     *
+     * @var array<string, array<int, string>>
+     */
+    private const ROLE_SHORTCUTS = [
+        'operator' => ['students', 'gtk-guru', 'users', 'campus-3d', 'executive-dashboard', 'logs'],
+        'admin_sistem' => ['users', 'login-cards', 'school-settings', 'logs'],
+        'kepala_sekolah' => ['executive-dashboard', 'campus-3d', 'management-reports', 'student-affairs', 'finance-reports', 'staff-attendance-recap'],
+        'waka' => ['schedules', 'journals', 'grades', 'report-cards', 'calendar', 'campus-3d'],
+        'waka_kesiswaan' => ['student-affairs', 'extracurriculars', 'achievements', 'scholarships', 'discipline', 'campus-3d'],
+        'bendahara' => ['cashier', 'invoices', 'payments', 'arrears', 'finance-reports'],
+        'tata_usaha' => ['letters', 'services-manage', 'letter-codes', 'documents', 'students'],
+        'kepegawaian' => ['staff-attendance-recap', 'gtk-guru', 'gtk-tendik'],
+        'bk' => ['counseling', 'discipline', 'student-notes', 'bk-letters', 'campus-3d'],
+        'kajur' => ['lab-items', 'lab-requests', 'campus-3d'],
+        'pustakawan' => ['library-check-in', 'library-loans', 'library-books', 'library-visits'],
+        'bkk' => ['internships', 'industry-partners', 'alumni'],
+        'wali_kelas' => ['homeroom', 'attendances', 'student-notes', 'report-cards'],
+        'guru' => ['attendances', 'journals', 'grades', 'materials', 'extracurriculars', 'campus-3d'],
+        'murid' => ['learn-tasks', 'learn-materials', 'learn-quizzes', 'services', 'campus-3d'],
+        'orang_tua' => ['parent-children', 'parent-invoices', 'campus-3d'],
+    ];
+
+    /**
+     * Pintasan dashboard: menu utama dari role user, hanya yang lolos aturan sidebar.
+     *
      * @return array<int, array{label: string, href: string, key: string}>
      */
     private function quickLinks(User $user): array
     {
-        $links = [
-            ['permission' => 'teachers.view', 'label' => 'Data Guru', 'href' => '/teachers', 'key' => 'teachers'],
-            ['permission' => 'students.view', 'label' => 'Data Peserta Didik', 'href' => '/students', 'key' => 'students'],
-            ['permission' => 'study_groups.view', 'label' => 'Rombongan Belajar', 'href' => '/study-groups/reguler', 'key' => 'study-groups'],
-            ['permission' => 'grades.view', 'label' => 'Nilai & Rapor', 'href' => '/grades', 'key' => 'grades'],
-            ['permission' => 'users.view', 'label' => 'Wali Murid', 'href' => '/guardians', 'key' => 'guardians'],
-            ['permission' => 'logs.view', 'label' => 'Log Aktivitas', 'href' => '/logs', 'key' => 'logs'],
-        ];
+        $available = collect(Navigation::for($user))
+            ->flatMap(fn (array $group) => $group['items'])
+            ->flatMap(fn (array $item) => isset($item['children']) ? $item['children'] : [$item])
+            ->reject(fn (array $item) => $item['key'] === 'dashboard')
+            ->keyBy('key');
 
-        return array_values(array_map(
-            fn (array $link) => ['label' => $link['label'], 'href' => $link['href'], 'key' => $link['key']],
-            array_filter($links, fn (array $link) => $user->hasPermissionTo($link['permission'])),
-        ));
+        $keys = collect(self::ROLE_SHORTCUTS)
+            ->filter(fn (array $keys, string $role) => $user->hasRole($role))
+            ->flatten()
+            ->unique()
+            ->filter(fn (string $key) => $available->has($key));
+
+        $items = $keys->isNotEmpty()
+            ? $keys->map(fn (string $key) => $available->get($key))
+            : $available;
+
+        return $items->take(6)
+            ->map(fn (array $item) => ['label' => $item['title'], 'href' => $item['href'], 'key' => $item['key']])
+            ->values()
+            ->all();
     }
 
     private function quickActions(User $user): array
