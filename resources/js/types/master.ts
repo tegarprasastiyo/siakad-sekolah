@@ -110,6 +110,8 @@ export type Major = {
     description: string | null;
     pmb_image_url?: string | null;
     classes_count?: number;
+    head_teacher_id?: number | null;
+    head_teacher?: { id: number; name: string } | null;
 };
 
 export type Subject = {

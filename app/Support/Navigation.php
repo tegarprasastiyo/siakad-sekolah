@@ -118,6 +118,13 @@ class Navigation
                 ],
             ],
             [
+                'label' => 'Lab Jurusan',
+                'items' => [
+                    ['key' => 'lab-items', 'title' => 'Inventaris Alat Lab', 'href' => '/lab/alat', 'permission' => 'lab_inventory.view'],
+                    ['key' => 'lab-requests', 'title' => 'Pengajuan Kebutuhan', 'href' => '/lab/pengajuan', 'permission' => 'lab_inventory.view'],
+                ],
+            ],
+            [
                 'label' => 'Perpustakaan',
                 'items' => [
                     ['key' => 'library-check-in', 'title' => 'Absen Digital', 'href' => '/perpustakaan/absen', 'permission' => 'library.manage'],

@@ -112,6 +112,9 @@ class RolePermissionSeeder extends Seeder
         'arrears.manage' => ['arrears', 'Mengirim Pengingat & Menerbitkan Surat Tunggakan', ['bendahara']],
         'library.view' => ['library', 'Melihat Data Perpustakaan', ['pustakawan', 'kepala_sekolah', 'waka']],
         'library.manage' => ['library', 'Mengelola Buku, Absen Pengunjung, dan Peminjaman', ['pustakawan']],
+        'lab_inventory.view' => ['lab_inventory', 'Melihat Inventaris Alat Lab', ['kajur', 'waka', 'kepala_sekolah', 'operator']],
+        'lab_inventory.manage' => ['lab_inventory', 'Mengelola Alat Lab & Mengajukan Kebutuhan', ['kajur', 'waka', 'operator']],
+        'lab_requests.decide' => ['lab_inventory', 'Menyetujui/Menolak Pengajuan Kebutuhan Lab', ['waka', 'kepala_sekolah']],
     ];
 
     private const ACTION_LABELS = [
@@ -155,6 +158,7 @@ class RolePermissionSeeder extends Seeder
             ['name' => 'tata_usaha', 'label' => 'Tata Usaha', 'description' => 'PMB yang ditugaskan dan surat yang dibuat sendiri'],
             ['name' => 'kepegawaian', 'label' => 'Kepegawaian', 'description' => 'Pengelolaan data guru dan tenaga kependidikan'],
             ['name' => 'bkk', 'label' => 'BKK', 'description' => 'Bursa Kerja Khusus: data ringkas siswa, kelas, dan jurusan untuk layanan karier; tanpa kontak wali'],
+            ['name' => 'kajur', 'label' => 'Kepala Jurusan', 'description' => 'Inventaris alat lab dan pengajuan kebutuhan lab jurusannya (diberikan otomatis saat ditunjuk sebagai kajur)'],
             ['name' => 'pustakawan', 'label' => 'Pustakawan', 'description' => 'Perpustakaan: katalog buku, absen pengunjung, dan peminjaman buku'],
             ['name' => 'waka', 'label' => 'Wakil Kepala Sekolah', 'description' => 'Kurikulum: bobot nilai & KKM, membuka kunci rapor, kalender akademik'],
             ['name' => 'admin_sistem', 'label' => 'Admin Sistem', 'description' => 'Konfigurasi teknis dan keamanan sistem'],
@@ -236,6 +240,7 @@ class RolePermissionSeeder extends Seeder
             ),
             'bendahara' => array_merge(['announcements.view'], $messaging),
             'pustakawan' => array_merge(['announcements.view'], $messaging),
+            'kajur' => [],
             'murid' => array_merge([
                 'announcements.view',
                 'schedules.view', 'materials.view', 'assignments.view',

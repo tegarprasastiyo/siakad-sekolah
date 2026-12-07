@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\ActivityLogger;
+use App\Support\LabScope;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
@@ -91,6 +92,8 @@ class UserController extends Controller
         ]);
 
         $user->roles()->sync(Role::where('name', $data['role'])->firstOrFail()->id);
+        // Role kajur turunan dari data Jurusan, jadi dipasang kembali bila masih berlaku.
+        LabScope::syncHeadRole($user->teacher);
 
         ActivityLogger::log('update', "Memperbarui akun {$user->email}", $user, 'users');
 

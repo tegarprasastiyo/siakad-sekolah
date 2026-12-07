@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Room extends Model
@@ -25,7 +26,17 @@ class Room extends Model
         'rusak_berat' => 'Rusak berat',
     ];
 
-    protected $fillable = ['code', 'name', 'type', 'building', 'capacity', 'condition', 'notes'];
+    protected $fillable = ['code', 'name', 'type', 'major_id', 'building', 'capacity', 'condition', 'notes'];
+
+    public function major(): BelongsTo
+    {
+        return $this->belongsTo(Major::class);
+    }
+
+    public function labItems(): HasMany
+    {
+        return $this->hasMany(LabItem::class);
+    }
 
     protected function casts(): array
     {

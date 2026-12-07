@@ -3,10 +3,12 @@
 namespace Database\Seeders;
 
 use App\Models\Guardian;
+use App\Models\Major;
 use App\Models\Role;
 use App\Models\Student;
 use App\Models\Teacher;
 use App\Models\User;
+use App\Support\LabScope;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use LogicException;
@@ -32,6 +34,7 @@ class DemoAccountSeeder extends Seeder
             ['name' => 'Khairul Amri (Bendahara)', 'email' => 'bendahara@sekolah.id', 'role' => 'bendahara'],
             ['name' => 'Marbun (Tata Usaha)', 'email' => 'tu@sekolah.id', 'role' => 'tata_usaha'],
             ['name' => 'Rahma Yuni (Pustakawan)', 'email' => 'pustakawan@sekolah.id', 'role' => 'pustakawan'],
+            ['name' => 'Dewi Anggraini (Kepala Jurusan)', 'email' => 'kajur@sekolah.id', 'role' => 'guru'],
             ['name' => 'Muhammad Rizki (Siswa)', 'email' => 'siswa@sekolah.id', 'role' => 'murid'],
             ['name' => 'H. Suryadi (Orang Tua)', 'email' => 'ortu@sekolah.id', 'role' => 'orang_tua'],
         ];
@@ -67,6 +70,21 @@ class DemoAccountSeeder extends Seeder
         $bkTeacher = Teacher::where('name', 'like', 'Fitriani Handayani%')->first();
         if ($bk !== null && $bkTeacher !== null) {
             $bk->teacher()->save($bkTeacher);
+        }
+
+        // Kepala jurusan: guru biasa yang ditunjuk sebagai kepala sebuah jurusan.
+        // Role kajur ditempel otomatis oleh LabScope::syncHeadRole.
+        $kajur = User::where('email', 'kajur@sekolah.id')->first();
+        if ($kajur !== null) {
+            $kajurTeacher = $kajur->teacher
+                ?? Teacher::whereNull('user_id')->active()->orderBy('id')->first()
+                ?? Teacher::create(['name' => 'Dewi Anggraini, S.Pd.', 'gender' => 'P', 'position' => 'Kepala Jurusan']);
+            $kajur->teacher()->save($kajurTeacher);
+
+            $major = Major::where('head_teacher_id', $kajurTeacher->id)->first()
+                ?? Major::whereNull('head_teacher_id')->orderBy('id')->first();
+            $major?->update(['head_teacher_id' => $kajurTeacher->id]);
+            LabScope::syncHeadRole($kajurTeacher->fresh());
         }
 
         $siswa = User::where('email', 'siswa@sekolah.id')->first();

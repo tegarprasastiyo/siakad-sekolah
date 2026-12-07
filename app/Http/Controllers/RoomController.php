@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Major;
 use App\Models\Room;
 use App\Services\ActivityLogger;
 use Illuminate\Http\RedirectResponse;
@@ -20,6 +21,7 @@ class RoomController extends Controller
         $search = trim((string) $request->query('search', ''));
 
         $rooms = Room::query()
+            ->with('major:id,name')
             ->withCount(['inventories', 'damageReports as open_reports_count' => fn ($query) => $query->whereIn('status', ['dilaporkan', 'diproses'])])
             ->when($search !== '', fn ($query) => $query->where(fn ($inner) => $inner
                 ->where('name', 'like', "%{$search}%")
@@ -33,6 +35,8 @@ class RoomController extends Controller
             'filters' => ['search' => $search],
             'types' => self::options(Room::TYPES),
             'conditions' => self::options(Room::CONDITIONS),
+            'majors' => Major::query()->orderBy('name')->get(['id', 'name'])
+                ->map(fn (Major $major) => ['value' => (string) $major->id, 'label' => $major->name]),
         ]);
     }
 
@@ -80,6 +84,7 @@ class RoomController extends Controller
             'code' => ['required', 'string', 'max:20', 'regex:/^[A-Za-z0-9.\-\/]+$/', Rule::unique('rooms', 'code')->ignore($room?->id)],
             'name' => ['required', 'string', 'max:100'],
             'type' => ['required', Rule::in(array_keys(Room::TYPES))],
+            'major_id' => ['nullable', 'integer', 'exists:majors,id'],
             'building' => ['nullable', 'string', 'max:100'],
             'capacity' => ['nullable', 'integer', 'min:1', 'max:2000'],
             'condition' => ['required', Rule::in(array_keys(Room::CONDITIONS))],

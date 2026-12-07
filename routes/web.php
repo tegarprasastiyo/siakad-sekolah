@@ -28,6 +28,8 @@ use App\Http\Controllers\IndustryPartnerController;
 use App\Http\Controllers\InternshipController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\InvoiceController;
+use App\Http\Controllers\LabItemController;
+use App\Http\Controllers\LabRequestController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LearningController;
 use App\Http\Controllers\LetterTemplateController;
@@ -377,6 +379,28 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::put('bkk/alumni/{alumnus}', [AlumniController::class, 'update'])->name('alumni.update');
         Route::delete('bkk/alumni/{alumnus}', [AlumniController::class, 'destroy'])->name('alumni.destroy');
     });
+
+    // Inventaris alat lab per jurusan (kajur) + pengajuan kebutuhan lab
+    Route::middleware('permission:lab_inventory.view')->group(function () {
+        Route::get('lab/alat', [LabItemController::class, 'index'])->name('lab.items.index');
+        Route::get('lab/alat/{item}', [LabItemController::class, 'show'])->whereNumber('item')->name('lab.items.show');
+        Route::get('lab/alat/{item}/label', [LabItemController::class, 'labels'])->whereNumber('item')->name('lab.items.labels');
+        Route::get('lab/u/{code}', [LabItemController::class, 'scan'])->where('code', '[A-Za-z0-9\-]+')->name('lab.units.scan');
+        Route::get('lab/pengajuan', [LabRequestController::class, 'index'])->name('lab.requests.index');
+        Route::get('lab/pengajuan/ekspor', [LabRequestController::class, 'export'])->name('lab.requests.export');
+    });
+    Route::middleware(['permission:lab_inventory.manage', 'throttle:60,1'])->group(function () {
+        Route::post('lab/alat', [LabItemController::class, 'store'])->name('lab.items.store');
+        Route::put('lab/alat/{item}', [LabItemController::class, 'update'])->name('lab.items.update');
+        Route::delete('lab/alat/{item}', [LabItemController::class, 'destroy'])->name('lab.items.destroy');
+        Route::post('lab/alat/{item}/terima', [LabItemController::class, 'receive'])->name('lab.items.receive');
+        Route::put('lab/unit/{unit}', [LabItemController::class, 'updateUnit'])->name('lab.units.update');
+        Route::delete('lab/unit/{unit}', [LabItemController::class, 'destroyUnit'])->name('lab.units.destroy');
+        Route::post('lab/pengajuan', [LabRequestController::class, 'store'])->name('lab.requests.store');
+        Route::delete('lab/pengajuan/{labRequest}', [LabRequestController::class, 'destroy'])->name('lab.requests.destroy');
+    });
+    // Keputusan dicek di controller: setuju/tolak butuh lab_requests.decide, "terpenuhi" boleh oleh pengelola lab.
+    Route::middleware(['permission:lab_inventory.view', 'throttle:60,1'])->post('lab/pengajuan/{labRequest}/status', [LabRequestController::class, 'decide'])->name('lab.requests.decide');
 
     // Perpustakaan: katalog, absen digital & buku tamu, peminjaman
     Route::middleware('permission:library.view')->group(function () {

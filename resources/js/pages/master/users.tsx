@@ -36,7 +36,10 @@ export default function UsersPage({ users, roles }: Props) {
                 name: row?.name ?? '',
                 email: row?.email ?? '',
                 password: '',
-                role: row?.roles?.[0]?.name ?? '',
+                // Role kajur dipasang otomatis dari data Jurusan, bukan dipilih di sini.
+                role:
+                    row?.roles?.find((role) => role.name !== 'kajur')?.name ??
+                    '',
             })}
             columns={[
                 {

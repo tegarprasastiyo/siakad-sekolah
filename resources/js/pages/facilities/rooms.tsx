@@ -12,6 +12,8 @@ type Room = {
     code: string;
     name: string;
     type: string;
+    major_id: number | null;
+    major: { id: number; name: string } | null;
     building: string | null;
     capacity: number | null;
     condition: Condition;
@@ -25,6 +27,7 @@ type Props = {
     filters: { search: string };
     types: SelectOption[];
     conditions: SelectOption[];
+    majors: SelectOption[];
 };
 
 export default function RoomsPage({
@@ -32,6 +35,7 @@ export default function RoomsPage({
     filters,
     types,
     conditions,
+    majors,
 }: Props) {
     const can = useCan();
     const manage = can('facilities.manage');
@@ -55,6 +59,7 @@ export default function RoomsPage({
                 code: row?.code ?? '',
                 name: row?.name ?? '',
                 type: row?.type ?? 'kelas',
+                major_id: row?.major_id ? String(row.major_id) : '',
                 building: row?.building ?? '',
                 capacity: row?.capacity ?? '',
                 condition: row?.condition ?? 'baik',
@@ -75,6 +80,7 @@ export default function RoomsPage({
                             <div className="font-medium">{row.name}</div>
                             <div className="text-xs text-muted-foreground">
                                 {typeLabel(row.type)}
+                                {row.major ? ` · ${row.major.name}` : ''}
                                 {row.building ? ` · ${row.building}` : ''}
                                 {row.capacity ? ` · ${row.capacity} orang` : ''}
                             </div>
@@ -123,6 +129,13 @@ export default function RoomsPage({
                     type: 'select',
                     required: true,
                     options: types,
+                },
+                {
+                    name: 'major_id',
+                    label: 'Jurusan',
+                    type: 'select',
+                    options: majors,
+                    help: 'Untuk lab/bengkel: kajur jurusan ini yang mengelola alatnya.',
                 },
                 { name: 'building', label: 'Gedung/Lantai' },
                 {

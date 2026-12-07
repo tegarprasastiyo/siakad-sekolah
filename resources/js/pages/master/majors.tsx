@@ -1,13 +1,14 @@
 import MasterPage from '@/components/master/master-page';
 import { useCan } from '@/hooks/use-can';
-import type { Major, Paginated } from '@/types';
+import type { Major, Paginated, SelectOption } from '@/types';
 
 type Props = {
     majors: Paginated<Major>;
     filters: { search: string };
+    teachers: SelectOption[];
 };
 
-export default function MajorsPage({ majors }: Props) {
+export default function MajorsPage({ majors, teachers }: Props) {
     const can = useCan();
 
     return (
@@ -41,6 +42,11 @@ export default function MajorsPage({ majors }: Props) {
                     ),
                 },
                 {
+                    header: 'Kepala Jurusan',
+                    cell: (row) => row.head_teacher?.name ?? '—',
+                    className: 'w-48',
+                },
+                {
                     header: 'Kelas',
                     cell: (row) => row.classes_count ?? 0,
                     className: 'w-20',
@@ -63,6 +69,13 @@ export default function MajorsPage({ majors }: Props) {
                     name: 'description',
                     label: 'Deskripsi',
                     type: 'textarea',
+                },
+                {
+                    name: 'head_teacher_id',
+                    label: 'Kepala Jurusan',
+                    type: 'select',
+                    options: teachers,
+                    help: 'Kajur otomatis mendapat akses Inventaris Alat Lab untuk lab jurusan ini.',
                 },
             ]}
         />
