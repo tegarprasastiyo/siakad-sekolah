@@ -2,6 +2,7 @@ import { Link, usePage } from '@inertiajs/react';
 import {
     ArrowUpWideNarrow,
     BadgeCheck,
+    Box,
     BookMarked,
     BookOpen,
     BookUp,
@@ -162,6 +163,7 @@ const iconMap: Record<string, LucideIcon> = {
     pmb: UserPlus,
     'school-settings': Building2,
     'executive-dashboard': Gauge,
+    'campus-3d': Box,
     'management-reports': ScrollText,
     'organization-structure': Network,
     letters: Mail,

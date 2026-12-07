@@ -28,6 +28,7 @@ class Navigation
                     ['key' => 'services', 'title' => 'Layanan Siswa', 'href' => '/layanan', 'permission' => 'service_requests.create'],
                     ['key' => 'documents', 'title' => 'Pusat Dokumen', 'href' => '/dokumen', 'permission' => 'documents.view'],
                     ['key' => 'executive-dashboard', 'title' => 'Dashboard Eksekutif', 'href' => '/reports/eksekutif', 'roles' => ['operator', 'kepala_sekolah']],
+                    ['key' => 'campus-3d', 'title' => 'Dashboard 3D', 'href' => '/reports/dashboard-3d', 'roles' => ['operator', 'kepala_sekolah', 'waka', 'waka_kesiswaan']],
                     ['key' => 'management-reports', 'title' => 'Laporan Manajemen', 'href' => '/reports/management', 'roles' => ['operator', 'kepala_sekolah']],
                 ],
             ],
