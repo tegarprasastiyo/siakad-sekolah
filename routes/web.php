@@ -129,9 +129,9 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('struktur-organisasi', [OrganizationStructureController::class, 'index'])->name('organization-structure');
-    Route::middleware('permission:settings.update')->post('struktur-organisasi', [OrganizationStructureController::class, 'update'])->name('organization-structure.update');
-    Route::middleware('permission:settings.update')->post('struktur-organisasi/foto', [OrganizationStructureController::class, 'updatePhoto'])->name('organization-structure.photo');
-    Route::middleware('permission:settings.update')->delete('struktur-organisasi/foto', [OrganizationStructureController::class, 'removePhoto'])->name('organization-structure.photo.delete');
+    Route::middleware('permission:organization_structure.update')->post('struktur-organisasi', [OrganizationStructureController::class, 'update'])->name('organization-structure.update');
+    Route::middleware('permission:organization_structure.update')->post('struktur-organisasi/foto', [OrganizationStructureController::class, 'updatePhoto'])->name('organization-structure.photo');
+    Route::middleware('permission:organization_structure.update')->delete('struktur-organisasi/foto', [OrganizationStructureController::class, 'removePhoto'])->name('organization-structure.photo.delete');
 
     Route::middleware('role:operator,kepala_sekolah')->group(function () {
         Route::get('reports/management', [ManagementReportController::class, 'index'])->name('reports.management');

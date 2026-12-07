@@ -59,6 +59,7 @@ class RolePermissionSeeder extends Seeder
         'student_affairs.manage' => ['student_affairs', 'Mengelola Ekskul/OSIS, Prestasi & Beasiswa', ['waka_kesiswaan', 'operator']],
         'extracurriculars.view' => ['student_affairs', 'Melihat Ekstrakurikuler & Organisasi Siswa', ['waka_kesiswaan', 'kepala_sekolah', 'operator', 'guru']],
         'extracurriculars.assess' => ['student_affairs', 'Mengisi Anggota & Nilai Ekskul Binaan', ['waka_kesiswaan', 'operator', 'guru']],
+        'organization_structure.update' => ['settings', 'Mengubah Struktur Organisasi & Foto Personel', ['admin_sistem', 'operator']],
         'homeroom.message' => ['homeroom', 'Mengirim Pesan Massal ke Orang Tua Kelas', ['wali_kelas']],
         'student_notes.view' => ['student_notes', 'Melihat Catatan Siswa', ['wali_kelas', 'bk', 'kepala_sekolah', 'waka_kesiswaan']],
         'student_notes.create' => ['student_notes', 'Menambah Catatan Siswa', ['wali_kelas']],

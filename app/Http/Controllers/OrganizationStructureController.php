@@ -27,7 +27,7 @@ class OrganizationStructureController extends Controller
             'structure' => $structure,
             'teachers' => OrganizationRosterData::teachers($rawStructure),
             'supportStaff' => OrganizationRosterData::supportStaff($rawStructure),
-            'canEdit' => request()->user()?->hasPermissionTo('settings.update') ?? false,
+            'canEdit' => request()->user()?->hasPermissionTo('organization_structure.update') ?? false,
         ]);
     }
 
