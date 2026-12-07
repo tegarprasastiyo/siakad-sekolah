@@ -4,9 +4,11 @@ use App\Http\Controllers\AcademicYearController;
 use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\AlumniController;
 use App\Http\Controllers\AnnouncementController;
+use App\Http\Controllers\ArrearsController;
 use App\Http\Controllers\AssignmentController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\CalendarController;
+use App\Http\Controllers\CashierController;
 use App\Http\Controllers\ClassController;
 use App\Http\Controllers\CounselingController;
 use App\Http\Controllers\DamageReportController;
@@ -77,6 +79,9 @@ Route::get('organization-photo/{filename}', [OrganizationStructureController::cl
     ->name('organization-structure.photo.show');
 
 // KEU-05: verifikasi kwitansi dari QR; tautan bertanda tangan, tanpa login.
+Route::get('kwitansi/gabungan/verifikasi', [PaymentController::class, 'verifyBatch'])
+    ->middleware(['signed', 'throttle:30,1'])
+    ->name('receipts.verify-batch');
 Route::get('kwitansi/{payment}/verifikasi', [PaymentController::class, 'verify'])
     ->middleware(['signed', 'throttle:30,1'])
     ->name('receipts.verify');
@@ -250,7 +255,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware('permission:payments.verify')->post('keuangan/pembayaran/{payment}/tolak', [PaymentController::class, 'reject'])->name('payments.reject');
     // Bukti & kwitansi: bendahara/kepala sekolah atau orang tua siswa terkait (dicek di controller).
     Route::get('keuangan/pembayaran/{payment}/bukti', [PaymentController::class, 'proof'])->name('payments.proof');
-    Route::get('kwitansi/{payment}', [PaymentController::class, 'receipt'])->name('payments.receipt');
+    Route::get('kwitansi/gabungan', [PaymentController::class, 'combined'])->name('payments.receipt-combined');
+    Route::get('kwitansi/{payment}', [PaymentController::class, 'receipt'])->whereNumber('payment')->name('payments.receipt');
+    Route::middleware('permission:payments.create')->get('keuangan/kasir', [CashierController::class, 'index'])->name('cashier.index');
+    Route::middleware(['permission:payments.create', 'throttle:30,1'])->post('keuangan/kasir/{student}', [CashierController::class, 'store'])->name('cashier.store');
+    Route::middleware('permission:arrears.view')->get('keuangan/tunggakan', [ArrearsController::class, 'index'])->name('arrears.index');
+    Route::middleware(['permission:arrears.view', 'throttle:10,1'])->get('keuangan/tunggakan/ekspor', [ArrearsController::class, 'export'])->name('arrears.export');
+    Route::middleware(['permission:arrears.manage', 'throttle:10,1'])->post('keuangan/tunggakan/ingatkan', [ArrearsController::class, 'remind'])->name('arrears.remind');
+    Route::middleware(['permission:arrears.manage', 'throttle:10,1'])->post('keuangan/tunggakan/surat', [ArrearsController::class, 'issue'])->name('arrears.issue');
+    Route::middleware('permission:arrears.view')->get('keuangan/tunggakan/surat', [ArrearsController::class, 'letters'])->name('arrears.letters');
     Route::middleware('permission:finance_reports.view')->get('keuangan/laporan', [FinanceReportController::class, 'index'])->name('finance-reports.index');
     Route::middleware(['permission:finance_reports.view', 'throttle:10,1'])->get('keuangan/laporan/ekspor', [FinanceReportController::class, 'export'])->name('finance-reports.export');
     Route::middleware('permission:parent_portal.view')->get('anak-saya/tagihan', [ParentInvoiceController::class, 'index'])->name('parent.invoices');

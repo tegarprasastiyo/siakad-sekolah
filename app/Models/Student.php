@@ -55,6 +55,11 @@ class Student extends Model
         return $this->hasMany(Submission::class);
     }
 
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class);
+    }
+
     public function alumnus(): HasOne
     {
         return $this->hasOne(Alumnus::class);

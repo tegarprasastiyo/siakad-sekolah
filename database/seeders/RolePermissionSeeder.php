@@ -108,6 +108,8 @@ class RolePermissionSeeder extends Seeder
         ]],
         'bkk.view' => ['bkk', 'Melihat Data BKK (Mitra, PKL, Alumni)', ['bkk', 'kepala_sekolah', 'waka']],
         'bkk.manage' => ['bkk', 'Mengelola Mitra Industri, PKL, dan Alumni', ['bkk']],
+        'arrears.view' => ['arrears', 'Melihat Rekap Tunggakan Siswa', ['bendahara', 'kepala_sekolah']],
+        'arrears.manage' => ['arrears', 'Mengirim Pengingat & Menerbitkan Surat Tunggakan', ['bendahara']],
     ];
 
     private const ACTION_LABELS = [

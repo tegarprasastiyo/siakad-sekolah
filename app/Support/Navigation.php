@@ -95,7 +95,9 @@ class Navigation
                 'label' => 'Keuangan',
                 'items' => [
                     ['key' => 'invoices', 'title' => 'Tagihan Siswa', 'href' => '/keuangan/tagihan', 'permission' => 'invoices.view'],
+                    ['key' => 'cashier', 'title' => 'Kasir & Kwitansi', 'href' => '/keuangan/kasir', 'permission' => 'payments.create'],
                     ['key' => 'payments', 'title' => 'Verifikasi Pembayaran', 'href' => '/keuangan/pembayaran', 'permission' => 'payments.view'],
+                    ['key' => 'arrears', 'title' => 'Rekap Tunggakan', 'href' => '/keuangan/tunggakan', 'permission' => 'arrears.view'],
                     ['key' => 'fee-types', 'title' => 'Jenis Biaya', 'href' => '/keuangan/jenis-biaya', 'permission' => 'fee_types.view'],
                     ['key' => 'finance-reports', 'title' => 'Laporan Keuangan', 'href' => '/keuangan/laporan', 'permission' => 'finance_reports.view'],
                 ],

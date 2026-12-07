@@ -4,29 +4,28 @@ namespace App\Console\Commands;
 
 use App\Http\Controllers\PaymentController;
 use App\Models\Invoice;
-use App\Notifications\FinanceNotice;
+use App\Services\ArrearsNotifier;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Notification;
 
 /**
- * KEU-05: pengingat tagihan ke orang tua — 3 hari sebelum jatuh tempo, pada hari jatuh tempo,
+ * KEU-05: pengingat tagihan ke orang tua dan akun siswa — 3 hari sebelum jatuh tempo, pada hari jatuh tempo,
  * lalu setiap 7 hari selama masih menunggak. Jadwal tetap agar orang tua tidak dibanjiri pesan.
  */
 class SendInvoiceReminders extends Command
 {
     protected $signature = 'finance:send-invoice-reminders';
 
-    protected $description = 'Kirim pengingat tagihan yang akan/sudah jatuh tempo kepada orang tua.';
+    protected $description = 'Kirim pengingat tagihan yang akan/sudah jatuh tempo kepada orang tua dan siswa.';
 
-    public function handle(): int
+    public function handle(ArrearsNotifier $notifier): int
     {
         $today = today();
         $sent = 0;
 
         Invoice::open()
             ->whereDate('due_date', '<=', $today->copy()->addDays(3))
-            ->with('student.guardians.user')
-            ->chunkById(200, function ($invoices) use ($today, &$sent) {
+            ->with(['student.user', 'student.guardians.user'])
+            ->chunkById(200, function ($invoices) use ($today, $notifier, &$sent) {
                 foreach ($invoices as $invoice) {
                     $daysLate = (int) $invoice->due_date->diffInDays($today, false);
 
@@ -41,18 +40,11 @@ class SendInvoiceReminders extends Command
                         continue;
                     }
 
-                    $users = $invoice->student->guardians->pluck('user')->filter()->unique('id');
-
-                    if ($users->isEmpty()) {
-                        continue;
-                    }
-
-                    Notification::send($users, new FinanceNotice(
+                    $sent += $notifier->send(
+                        $invoice->student,
                         'Pengingat tagihan: '.$invoice->title,
                         "Tagihan {$invoice->title} untuk {$invoice->student->name} {$due}. Sisa Rp ".PaymentController::rupiah($invoice->remaining()).'.',
-                        '/anak-saya/tagihan?anak='.$invoice->student_id,
-                    ));
-                    $sent += $users->count();
+                    );
                 }
             });
 

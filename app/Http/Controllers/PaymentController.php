@@ -10,6 +10,7 @@ use App\Notifications\FinanceNotice;
 use App\Services\ActivityLogger;
 use App\Services\InvoiceLedger;
 use App\Support\GuardianScope;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Notification;
@@ -148,6 +149,86 @@ class PaymentController extends Controller
                 'verify_url' => $verifyUrl,
             ],
         ]);
+    }
+
+    /** Kwitansi gabungan dari kasir: beberapa pembayaran diterima untuk satu siswa. */
+    public function combined(Request $request): Response
+    {
+        $payments = $this->batch((string) $request->query('ids', ''));
+        abort_if($payments->contains(fn (Payment $payment) => $payment->status !== 'diterima'), 404);
+
+        $studentIds = $payments->map(fn (Payment $payment) => $payment->invoice?->student_id)->unique();
+        abort_unless($studentIds->count() === 1, 404);
+        $this->authorizeView($request->user(), $payments->first());
+
+        $student = $payments->first()->invoice->student;
+        $setting = SchoolSetting::current();
+        $ids = $payments->pluck('id')->implode(',');
+
+        return Inertia::render('finance/receipt-combined', [
+            'backUrl' => $request->user()?->hasPermissionTo('payments.create')
+                ? '/keuangan/kasir?siswa='.$student->id
+                : '/anak-saya/tagihan?anak='.$student->id,
+            'school' => [
+                'name' => $setting->school_name,
+                'city' => $setting->city,
+                'logo_url' => $setting->logo_path ? '/storage/'.$setting->logo_path : null,
+                'letterhead_image_url' => $setting->letterhead_image_url,
+                'letterhead_name' => $setting->letterhead_name,
+                'letterhead_address' => $setting->letterhead_address,
+                'letterhead_legal' => $setting->letterhead_legal,
+            ],
+            'receipt' => [
+                'student' => $student->only(['name', 'nis']),
+                'class_name' => $student->schoolClass?->name,
+                'method' => $payments->first()->method,
+                'paid_on' => $payments->first()->paid_on->toDateString(),
+                'treasurer' => $payments->first()->verifier?->name,
+                'total' => (int) $payments->sum('amount'),
+                'verify_url' => URL::signedRoute('receipts.verify-batch', ['ids' => $ids]),
+                'lines' => $payments->map(fn (Payment $payment) => [
+                    'number' => $payment->receiptNumber(),
+                    'invoice_number' => $payment->invoice?->number(),
+                    'title' => $payment->invoice?->title,
+                    'amount' => $payment->amount,
+                    'remaining' => $payment->invoice?->remaining() ?? 0,
+                ])->values(),
+            ],
+        ]);
+    }
+
+    /** Verifikasi publik kwitansi gabungan; data minimum seperti verifikasi kwitansi satuan. */
+    public function verifyBatch(Request $request): Response
+    {
+        $payments = $this->batch((string) $request->query('ids', ''));
+        $valid = $payments->every(fn (Payment $payment) => $payment->status === 'diterima');
+
+        return Inertia::render('finance/receipt-verify', [
+            'school' => SchoolSetting::current()->school_name,
+            'valid' => $valid,
+            'receipt' => $valid ? [
+                'number' => $payments->map(fn (Payment $payment) => $payment->receiptNumber())->implode(', '),
+                'amount' => (int) $payments->sum('amount'),
+                'paid_on' => $payments->first()->paid_on->toDateString(),
+                'invoice_title' => $payments->map(fn (Payment $payment) => $payment->invoice?->title)->filter()->implode(', '),
+                'student' => self::maskName($payments->first()->invoice?->student?->name),
+            ] : null,
+        ]);
+    }
+
+    /** @return Collection<int, Payment> */
+    private function batch(string $raw)
+    {
+        $ids = collect(explode(',', $raw))->filter(fn ($id) => ctype_digit($id))->map(fn ($id) => (int) $id)->unique()->take(30);
+        abort_if($ids->isEmpty(), 404);
+
+        $payments = Payment::whereIn('id', $ids)
+            ->with(['invoice.student.schoolClass:id,name', 'verifier:id,name'])
+            ->orderBy('id')
+            ->get();
+        abort_unless($payments->count() === $ids->count(), 404);
+
+        return $payments;
     }
 
     /** Halaman publik dari QR kwitansi (tautan bertanda tangan): hanya data minimum untuk mencocokkan. */
