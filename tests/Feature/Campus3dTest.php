@@ -49,6 +49,19 @@ class Campus3dTest extends TestCase
         $this->assertStringNotContainsString('Nama Rahasia', $response->getContent());
 
         $this->actingAs($this->userWithRole('waka_kesiswaan'))->get('/reports/dashboard-3d')->assertOk();
-        $this->actingAs($this->userWithRole('guru'))->get('/reports/dashboard-3d')->assertForbidden();
+        $this->actingAs($this->userWithRole('guru'))->get('/reports/dashboard-3d')->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->where('restricted', false)->where('classes.0.alpha', 1));
+
+        // Murid: semua role bisa membuka, tetapi tanpa angka alpa/pelanggaran; kelasnya disorot.
+        $murid = $this->userWithRole('murid');
+        $student->update(['user_id' => $murid->id]);
+        $this->actingAs($murid)->get('/reports/dashboard-3d')->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('restricted', true)
+                ->where('classes.0.alpha', null)
+                ->where('classes.0.discipline', null)
+                ->where('classes.0.attendance_rate', 50)
+                ->where('ownClassIds', [$class->id]));
+        $this->actingAs($this->userWithRole('orang_tua'))->get('/reports/dashboard-3d')->assertOk();
     }
 }

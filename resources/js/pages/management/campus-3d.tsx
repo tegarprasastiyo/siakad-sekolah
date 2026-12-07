@@ -21,8 +21,9 @@ type ClassRow = {
     major_name: string;
     students: number;
     attendance_rate: number | null;
-    alpha: number;
-    discipline: number;
+    /** null untuk murid & orang tua. */
+    alpha: number | null;
+    discipline: number | null;
     achievements: number;
     ekskul_rate: number;
 };
@@ -43,6 +44,8 @@ type Props = {
     windowDays: number;
     classes: ClassRow[];
     rooms: RoomRow[];
+    restricted: boolean;
+    ownClassIds: number[];
 };
 
 type Metric = 'attendance' | 'alpha' | 'discipline' | 'achievements' | 'ekskul';
@@ -128,11 +131,20 @@ export default function Campus3dPage({
     windowDays,
     classes,
     rooms,
+    restricted,
+    ownClassIds,
 }: Props) {
+    const metrics = METRICS.filter(
+        (item) =>
+            !restricted ||
+            (item.value !== 'alpha' && item.value !== 'discipline'),
+    );
     const { resolvedAppearance } = useAppearance();
     const [layer, setLayer] = useState<Layer>('classes');
     const [metric, setMetric] = useState<Metric>('attendance');
-    const [selectedId, setSelectedId] = useState<number | null>(null);
+    const [selectedId, setSelectedId] = useState<number | null>(
+        ownClassIds[0] ?? null,
+    );
     const [hover, setHover] = useState<{
         id: number;
         x: number;
@@ -255,7 +267,7 @@ export default function Campus3dPage({
                     title="Dashboard 3D"
                     description={
                         layer === 'classes'
-                            ? `Tiap gedung adalah satu kelas, dikelompokkan per jurusan. Tinggi = jumlah siswa aktif; warna = metrik terpilih (kehadiran & alpa ${windowDays} hari terakhir, lainnya tahun ajaran ${activeYear ?? 'aktif'}). Seret untuk memutar, gulir untuk zoom, klik gedung untuk rincian.`
+                            ? `Tiap gedung adalah satu kelas, dikelompokkan per jurusan. Tinggi = jumlah siswa aktif; warna = metrik terpilih (kehadiran${restricted ? '' : ' & alpa'} ${windowDays} hari terakhir, lainnya tahun ajaran ${activeYear ?? 'aktif'}). Seret untuk memutar, gulir untuk zoom, klik gedung untuk rincian.`
                             : 'Tiap gedung adalah satu ruang, dikelompokkan per bangunan. Tinggi = kapasitas; warna = kondisi ruang.'
                     }
                 />
@@ -289,7 +301,7 @@ export default function Campus3dPage({
                             }
                             aria-label="Metrik warna"
                         >
-                            {METRICS.map((item) => (
+                            {metrics.map((item) => (
                                 <ToggleGroupItem
                                     key={item.value}
                                     value={item.value}
@@ -408,7 +420,7 @@ export default function Campus3dPage({
                             </CardTitle>
                             <CardDescription>
                                 {selectedClass
-                                    ? selectedClass.major_name
+                                    ? `${selectedClass.major_name}${ownClassIds.includes(selectedClass.id) ? ' · Kelas saya' : ''}`
                                     : selectedRoom
                                       ? `${selectedRoom.building} · ${selectedRoom.type}`
                                       : 'Klik salah satu gedung untuk melihat rinciannya.'}
@@ -432,18 +444,22 @@ export default function Campus3dPage({
                                             'attendance',
                                         )}
                                     </dd>
-                                    <dt className="text-muted-foreground">
-                                        Alpa {windowDays} hari
-                                    </dt>
-                                    <dd className="font-medium">
-                                        {selectedClass.alpha}
-                                    </dd>
-                                    <dt className="text-muted-foreground">
-                                        Catatan pelanggaran
-                                    </dt>
-                                    <dd className="font-medium">
-                                        {selectedClass.discipline}
-                                    </dd>
+                                    {!restricted && (
+                                        <>
+                                            <dt className="text-muted-foreground">
+                                                Alpa {windowDays} hari
+                                            </dt>
+                                            <dd className="font-medium">
+                                                {selectedClass.alpha}
+                                            </dd>
+                                            <dt className="text-muted-foreground">
+                                                Catatan pelanggaran
+                                            </dt>
+                                            <dd className="font-medium">
+                                                {selectedClass.discipline}
+                                            </dd>
+                                        </>
+                                    )}
                                     <dt className="text-muted-foreground">
                                         Prestasi
                                     </dt>
@@ -516,12 +532,16 @@ export default function Campus3dPage({
                                             <th className="px-3 py-2 text-center font-medium">
                                                 Hadir
                                             </th>
-                                            <th className="px-3 py-2 text-center font-medium">
-                                                Alpa
-                                            </th>
-                                            <th className="px-3 py-2 text-center font-medium">
-                                                Pelanggaran
-                                            </th>
+                                            {!restricted && (
+                                                <>
+                                                    <th className="px-3 py-2 text-center font-medium">
+                                                        Alpa
+                                                    </th>
+                                                    <th className="px-3 py-2 text-center font-medium">
+                                                        Pelanggaran
+                                                    </th>
+                                                </>
+                                            )}
                                             <th className="px-3 py-2 text-center font-medium">
                                                 Prestasi
                                             </th>
@@ -554,12 +574,16 @@ export default function Campus3dPage({
                                                         'attendance',
                                                     )}
                                                 </td>
-                                                <td className="px-3 py-2 text-center">
-                                                    {row.alpha}
-                                                </td>
-                                                <td className="px-3 py-2 text-center">
-                                                    {row.discipline}
-                                                </td>
+                                                {!restricted && (
+                                                    <>
+                                                        <td className="px-3 py-2 text-center">
+                                                            {row.alpha}
+                                                        </td>
+                                                        <td className="px-3 py-2 text-center">
+                                                            {row.discipline}
+                                                        </td>
+                                                    </>
+                                                )}
                                                 <td className="px-3 py-2 text-center">
                                                     {row.achievements}
                                                 </td>

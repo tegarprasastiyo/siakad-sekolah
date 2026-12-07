@@ -139,7 +139,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('reports/eksekutif', [ExecutiveDashboardController::class, 'index'])->name('reports.executive');
     });
 
-    Route::middleware('role:operator,kepala_sekolah,waka,waka_kesiswaan')->get('reports/dashboard-3d', [Campus3dController::class, 'index'])->name('reports.campus-3d');
+    Route::get('reports/dashboard-3d', [Campus3dController::class, 'index'])->name('reports.campus-3d');
 
     Route::middleware('permission:students.view')->get('students', [StudentController::class, 'index'])->name('students.index');
     Route::middleware('permission:students.create')->post('students', [StudentController::class, 'store'])->name('students.store');
