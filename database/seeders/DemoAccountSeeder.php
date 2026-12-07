@@ -8,8 +8,8 @@ use App\Models\Student;
 use App\Models\Teacher;
 use App\Models\User;
 use Illuminate\Database\Seeder;
-use LogicException;
 use Illuminate\Support\Facades\Hash;
+use LogicException;
 
 class DemoAccountSeeder extends Seeder
 {
@@ -31,6 +31,7 @@ class DemoAccountSeeder extends Seeder
             ['name' => 'Fitriani Handayani (BK)', 'email' => 'bk@sekolah.id', 'role' => 'bk'],
             ['name' => 'Khairul Amri (Bendahara)', 'email' => 'bendahara@sekolah.id', 'role' => 'bendahara'],
             ['name' => 'Marbun (Tata Usaha)', 'email' => 'tu@sekolah.id', 'role' => 'tata_usaha'],
+            ['name' => 'Rahma Yuni (Pustakawan)', 'email' => 'pustakawan@sekolah.id', 'role' => 'pustakawan'],
             ['name' => 'Muhammad Rizki (Siswa)', 'email' => 'siswa@sekolah.id', 'role' => 'murid'],
             ['name' => 'H. Suryadi (Orang Tua)', 'email' => 'ortu@sekolah.id', 'role' => 'orang_tua'],
         ];

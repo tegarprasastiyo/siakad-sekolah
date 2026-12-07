@@ -118,6 +118,15 @@ class Navigation
                 ],
             ],
             [
+                'label' => 'Perpustakaan',
+                'items' => [
+                    ['key' => 'library-check-in', 'title' => 'Absen Digital', 'href' => '/perpustakaan/absen', 'permission' => 'library.manage'],
+                    ['key' => 'library-visits', 'title' => 'Absen Pengunjung', 'href' => '/perpustakaan/pengunjung', 'permission' => 'library.view'],
+                    ['key' => 'library-loans', 'title' => 'Peminjaman Buku', 'href' => '/perpustakaan/peminjaman', 'permission' => 'library.view'],
+                    ['key' => 'library-books', 'title' => 'Katalog Buku', 'href' => '/perpustakaan/buku', 'permission' => 'library.view'],
+                ],
+            ],
+            [
                 'label' => 'BKK',
                 'items' => [
                     ['key' => 'industry-partners', 'title' => 'Mitra Industri', 'href' => '/bkk/mitra', 'permission' => 'bkk.view'],

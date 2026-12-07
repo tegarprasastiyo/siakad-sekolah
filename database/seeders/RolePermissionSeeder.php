@@ -86,7 +86,7 @@ class RolePermissionSeeder extends Seeder
         'pmb.convert' => ['pmb', 'Menjadikan Pendaftar Diterima sebagai Siswa', ['operator']],
         'staff_attendance.self' => ['staff_attendance', 'Presensi Mandiri GTK', [
             'kepala_sekolah', 'operator', 'guru', 'wali_kelas', 'bk', 'bendahara',
-            'tata_usaha', 'kepegawaian', 'bkk', 'waka',
+            'tata_usaha', 'kepegawaian', 'bkk', 'waka', 'pustakawan',
         ]],
         'staff_attendance.view' => ['staff_attendance', 'Melihat Rekap Presensi GTK', ['kepegawaian', 'kepala_sekolah']],
         'staff_attendance.manage' => ['staff_attendance', 'Mencatat Izin/Sakit/Dinas GTK', ['kepegawaian']],
@@ -97,19 +97,21 @@ class RolePermissionSeeder extends Seeder
         'quizzes.take' => ['quizzes', 'Mengerjakan Kuis', ['murid']],
         'documents.view' => ['documents', 'Melihat Pusat Dokumen', [
             'kepala_sekolah', 'operator', 'guru', 'wali_kelas', 'bk', 'bendahara', 'tata_usaha',
-            'waka', 'kepegawaian', 'bkk', 'murid', 'orang_tua',
+            'waka', 'kepegawaian', 'bkk', 'pustakawan', 'murid', 'orang_tua',
         ]],
         'documents.manage' => ['documents', 'Mengelola Pusat Dokumen', ['operator', 'tata_usaha', 'kepala_sekolah', 'waka']],
         'facilities.view' => ['facilities', 'Melihat Data Sarpras', ['kepala_sekolah', 'waka', 'operator']],
         'facilities.manage' => ['facilities', 'Mengelola Sarpras & Memproses Laporan Kerusakan', ['waka', 'operator']],
         'damage_reports.create' => ['facilities', 'Melaporkan Kerusakan Sarpras', [
             'kepala_sekolah', 'operator', 'guru', 'wali_kelas', 'bk', 'bendahara',
-            'tata_usaha', 'kepegawaian', 'bkk', 'waka',
+            'tata_usaha', 'kepegawaian', 'bkk', 'waka', 'pustakawan',
         ]],
         'bkk.view' => ['bkk', 'Melihat Data BKK (Mitra, PKL, Alumni)', ['bkk', 'kepala_sekolah', 'waka']],
         'bkk.manage' => ['bkk', 'Mengelola Mitra Industri, PKL, dan Alumni', ['bkk']],
         'arrears.view' => ['arrears', 'Melihat Rekap Tunggakan Siswa', ['bendahara', 'kepala_sekolah']],
         'arrears.manage' => ['arrears', 'Mengirim Pengingat & Menerbitkan Surat Tunggakan', ['bendahara']],
+        'library.view' => ['library', 'Melihat Data Perpustakaan', ['pustakawan', 'kepala_sekolah', 'waka']],
+        'library.manage' => ['library', 'Mengelola Buku, Absen Pengunjung, dan Peminjaman', ['pustakawan']],
     ];
 
     private const ACTION_LABELS = [
@@ -153,6 +155,7 @@ class RolePermissionSeeder extends Seeder
             ['name' => 'tata_usaha', 'label' => 'Tata Usaha', 'description' => 'PMB yang ditugaskan dan surat yang dibuat sendiri'],
             ['name' => 'kepegawaian', 'label' => 'Kepegawaian', 'description' => 'Pengelolaan data guru dan tenaga kependidikan'],
             ['name' => 'bkk', 'label' => 'BKK', 'description' => 'Bursa Kerja Khusus: data ringkas siswa, kelas, dan jurusan untuk layanan karier; tanpa kontak wali'],
+            ['name' => 'pustakawan', 'label' => 'Pustakawan', 'description' => 'Perpustakaan: katalog buku, absen pengunjung, dan peminjaman buku'],
             ['name' => 'waka', 'label' => 'Wakil Kepala Sekolah', 'description' => 'Kurikulum: bobot nilai & KKM, membuka kunci rapor, kalender akademik'],
             ['name' => 'admin_sistem', 'label' => 'Admin Sistem', 'description' => 'Konfigurasi teknis dan keamanan sistem'],
         ];
@@ -232,6 +235,7 @@ class RolePermissionSeeder extends Seeder
                 $messaging,
             ),
             'bendahara' => array_merge(['announcements.view'], $messaging),
+            'pustakawan' => array_merge(['announcements.view'], $messaging),
             'murid' => array_merge([
                 'announcements.view',
                 'schedules.view', 'materials.view', 'assignments.view',

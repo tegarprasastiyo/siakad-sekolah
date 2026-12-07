@@ -15,7 +15,7 @@ use Inertia\Response;
 class UserController extends Controller
 {
     private const OPERATOR_ASSIGNABLE_ROLES = [
-        'guru', 'murid', 'orang_tua', 'wali_kelas', 'bk', 'bendahara', 'tata_usaha', 'kepegawaian', 'bkk',
+        'guru', 'murid', 'orang_tua', 'wali_kelas', 'bk', 'bendahara', 'tata_usaha', 'kepegawaian', 'bkk', 'pustakawan',
     ];
 
     private const PROTECTED_ROLES = ['operator', 'kepala_sekolah', 'waka', 'admin_sistem'];

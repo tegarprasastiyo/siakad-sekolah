@@ -36,6 +36,7 @@ class LoginCardController extends Controller
         'murid' => ['label' => 'Murid', 'order' => 3],
         'kepegawaian' => ['label' => 'Kepegawaian', 'order' => 4],
         'bkk' => ['label' => 'BKK', 'order' => 5],
+        'pustakawan' => ['label' => 'Pustakawan', 'order' => 6],
     ];
 
     public function index(Request $request): Response

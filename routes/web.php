@@ -31,6 +31,9 @@ use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LearningController;
 use App\Http\Controllers\LetterTemplateController;
+use App\Http\Controllers\LibraryBookController;
+use App\Http\Controllers\LibraryLoanController;
+use App\Http\Controllers\LibraryVisitController;
 use App\Http\Controllers\LoginCardController;
 use App\Http\Controllers\MajorController;
 use App\Http\Controllers\ManagementReportController;
@@ -373,6 +376,28 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('bkk/alumni/tarik', [AlumniController::class, 'sync'])->name('alumni.sync');
         Route::put('bkk/alumni/{alumnus}', [AlumniController::class, 'update'])->name('alumni.update');
         Route::delete('bkk/alumni/{alumnus}', [AlumniController::class, 'destroy'])->name('alumni.destroy');
+    });
+
+    // Perpustakaan: katalog, absen digital & buku tamu, peminjaman
+    Route::middleware('permission:library.view')->group(function () {
+        Route::get('perpustakaan/buku', [LibraryBookController::class, 'index'])->name('library.books.index');
+        Route::get('perpustakaan/pengunjung', [LibraryVisitController::class, 'index'])->name('library.visits.index');
+        Route::get('perpustakaan/pengunjung/ekspor', [LibraryVisitController::class, 'export'])->name('library.visits.export');
+        Route::get('perpustakaan/peminjaman', [LibraryLoanController::class, 'index'])->name('library.loans.index');
+    });
+    Route::middleware('permission:library.manage')->get('perpustakaan/absen', [LibraryVisitController::class, 'checkInPage'])->name('library.check-in');
+    // Absen digital dipindai beruntun di meja perpustakaan, jadi batasnya lebih longgar.
+    Route::middleware(['permission:library.manage', 'throttle:240,1'])->post('perpustakaan/absen', [LibraryVisitController::class, 'checkIn'])->name('library.check-in.store');
+    Route::middleware(['permission:library.manage', 'throttle:60,1'])->group(function () {
+        Route::post('perpustakaan/buku', [LibraryBookController::class, 'store'])->name('library.books.store');
+        Route::put('perpustakaan/buku/{book}', [LibraryBookController::class, 'update'])->name('library.books.update');
+        Route::delete('perpustakaan/buku/{book}', [LibraryBookController::class, 'destroy'])->name('library.books.destroy');
+        Route::post('perpustakaan/pengunjung', [LibraryVisitController::class, 'store'])->name('library.visits.store');
+        Route::delete('perpustakaan/pengunjung/{visit}', [LibraryVisitController::class, 'destroy'])->name('library.visits.destroy');
+        Route::post('perpustakaan/peminjaman', [LibraryLoanController::class, 'store'])->name('library.loans.store');
+        Route::post('perpustakaan/peminjaman/{loan}/kembali', [LibraryLoanController::class, 'returnBook'])->name('library.loans.return');
+        Route::post('perpustakaan/peminjaman/{loan}/perpanjang', [LibraryLoanController::class, 'extend'])->name('library.loans.extend');
+        Route::delete('perpustakaan/peminjaman/{loan}', [LibraryLoanController::class, 'destroy'])->name('library.loans.destroy');
     });
 
     // Kuis daring (AK-04)
