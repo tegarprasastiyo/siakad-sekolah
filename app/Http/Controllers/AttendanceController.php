@@ -32,9 +32,11 @@ class AttendanceController extends Controller
             return $this->children($guardian, $request);
         }
 
-        $isGuru = $user?->hasRole('guru') ?? false;
-        $isWaliKelas = $user?->hasRole('wali_kelas') ?? false;
-        $isBk = $user?->hasRole('bk') ?? false;
+        // Waka kesiswaan memantau kehadiran seluruh kelas walau juga mengajar.
+        $schoolWide = $user?->hasRole('waka_kesiswaan') ?? false;
+        $isGuru = ! $schoolWide && ($user?->hasRole('guru') ?? false);
+        $isWaliKelas = ! $schoolWide && ($user?->hasRole('wali_kelas') ?? false);
+        $isBk = ! $schoolWide && ($user?->hasRole('bk') ?? false);
         $isClassScoped = $isGuru || $isWaliKelas || $isBk;
         $teacher = $isClassScoped ? $user?->teacher : null;
         abort_if($isClassScoped && $teacher === null, 403);

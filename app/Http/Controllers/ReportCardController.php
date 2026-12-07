@@ -3,11 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\AcademicYear;
+use App\Models\ExtracurricularMember;
 use App\Models\ReportCard;
 use App\Models\ReportCardItem;
 use App\Models\SchoolClass;
 use App\Models\SchoolSetting;
 use App\Models\Student;
+use App\Models\StudentAchievement;
 use App\Models\Teacher;
 use App\Models\User;
 use App\Services\ActivityLogger;
@@ -222,6 +224,20 @@ class ReportCardController extends Controller
 
         $cards->load(['student:id,name,nis,nisn', 'schoolClass.homeroomTeacher:id,name,nip', 'academicYear:id,name,semester', 'items.subject:id,name']);
 
+        // Ekstrakurikuler & prestasi diisi pembina/waka kesiswaan, ditampilkan di rapor.
+        $studentIds = $cards->pluck('student_id')->unique()->all();
+        $yearIds = $cards->pluck('academic_year_id')->unique()->all();
+        $members = ExtracurricularMember::query()
+            ->with('extracurricular:id,name')
+            ->whereIn('student_id', $studentIds)->whereIn('academic_year_id', $yearIds)
+            ->get()
+            ->groupBy(fn (ExtracurricularMember $member) => "{$member->student_id}-{$member->academic_year_id}");
+        $achievements = StudentAchievement::query()
+            ->whereIn('student_id', $studentIds)->whereIn('academic_year_id', $yearIds)
+            ->orderBy('achieved_on')
+            ->get()
+            ->groupBy(fn (StudentAchievement $item) => "{$item->student_id}-{$item->academic_year_id}");
+
         return Inertia::render('report-cards/print', [
             'backUrl' => $backUrl,
             'school' => [
@@ -248,6 +264,17 @@ class ReportCardController extends Controller
                 'attendance' => ['sakit' => $card->sakit, 'izin' => $card->izin, 'alpha' => $card->alpha],
                 'finalized_at' => $card->finalized_at?->toDateString(),
                 'items' => $this->items($card),
+                'extracurriculars' => ($members["{$card->student_id}-{$card->academic_year_id}"] ?? collect())
+                    ->map(fn (ExtracurricularMember $member) => [
+                        'name' => $member->extracurricular?->name.($member->position ? " ({$member->position})" : ''),
+                        'predicate' => $member->predicate ? ExtracurricularMember::PREDICATES[$member->predicate] : null,
+                        'description' => $member->description,
+                    ])->values(),
+                'achievements' => ($achievements["{$card->student_id}-{$card->academic_year_id}"] ?? collect())
+                    ->map(fn (StudentAchievement $item) => [
+                        'title' => $item->title,
+                        'detail' => trim("{$item->rank} — tingkat ".(StudentAchievement::LEVELS[$item->level] ?? $item->level)),
+                    ])->values(),
             ])->values(),
         ]);
     }

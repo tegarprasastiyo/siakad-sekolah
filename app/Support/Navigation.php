@@ -172,6 +172,15 @@ class Navigation
                 ],
             ],
             [
+                'label' => 'Kesiswaan',
+                'items' => [
+                    ['key' => 'student-affairs', 'title' => 'Rekap Kesiswaan', 'href' => '/kesiswaan', 'permission' => 'student_affairs.view'],
+                    ['key' => 'extracurriculars', 'title' => 'Ekskul & OSIS', 'href' => '/kesiswaan/ekskul', 'permission' => 'extracurriculars.view'],
+                    ['key' => 'achievements', 'title' => 'Prestasi Siswa', 'href' => '/kesiswaan/prestasi', 'permission' => 'student_affairs.view'],
+                    ['key' => 'scholarships', 'title' => 'Beasiswa & PIP', 'href' => '/kesiswaan/beasiswa', 'permission' => 'student_affairs.view'],
+                ],
+            ],
+            [
                 'label' => 'Bimbingan Konseling',
                 'items' => [
                     ['key' => 'counseling', 'title' => 'Catatan Konseling', 'href' => '/bk/konseling', 'permission' => 'counseling.view'],

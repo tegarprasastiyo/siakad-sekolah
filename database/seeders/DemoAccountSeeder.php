@@ -28,6 +28,7 @@ class DemoAccountSeeder extends Seeder
             ['name' => 'Yanti Br Sitorus (Operator)', 'email' => 'operator@sekolah.id', 'role' => 'operator'],
             ['name' => 'Ahmad Fauzi (Kepala Sekolah)', 'email' => 'kepala@sekolah.id', 'role' => 'kepala_sekolah'],
             ['name' => 'Wakil Kepala Sekolah', 'email' => 'waka@sekolah.id', 'role' => 'waka'],
+            ['name' => 'Hendra Saputra (Waka Kesiswaan)', 'email' => 'kesiswaan@sekolah.id', 'role' => 'waka_kesiswaan'],
             ['name' => 'Budi Santoso (Guru)', 'email' => 'guru@sekolah.id', 'role' => 'guru'],
             ['name' => 'Siti Rahmah (Wali Kelas)', 'email' => 'walikelas@sekolah.id', 'role' => 'wali_kelas'],
             ['name' => 'Fitriani Handayani (BK)', 'email' => 'bk@sekolah.id', 'role' => 'bk'],

@@ -5,10 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\Guardian;
 use App\Models\SchoolClass;
 use App\Models\Student;
-use App\Support\HomeroomScope;
-use App\Support\CounselingScope;
-use App\Support\TeacherScope;
 use App\Services\ActivityLogger;
+use App\Support\CounselingScope;
+use App\Support\HomeroomScope;
+use App\Support\TeacherScope;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -19,9 +19,10 @@ class StudentController extends Controller
     public function index(Request $request): Response
     {
         $user = $request->user();
-        $isGuru = $user?->hasRole('guru') ?? false;
-        $isWaliKelas = $user?->hasRole('wali_kelas') ?? false;
-        $isBk = $user?->hasRole('bk') ?? false;
+        $schoolWide = $user?->hasRole('waka_kesiswaan') ?? false;
+        $isGuru = ! $schoolWide && ($user?->hasRole('guru') ?? false);
+        $isWaliKelas = ! $schoolWide && ($user?->hasRole('wali_kelas') ?? false);
+        $isBk = ! $schoolWide && ($user?->hasRole('bk') ?? false);
         $isTataUsaha = $user?->hasRole('tata_usaha') ?? false;
         $isBkk = $user?->hasRole('bkk') ?? false;
         $isClassScoped = $isGuru || $isWaliKelas || $isBk;

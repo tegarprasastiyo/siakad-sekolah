@@ -24,6 +24,12 @@ type PrintCard = {
     attendance: { sakit: number; izin: number; alpha: number };
     finalized_at: string | null;
     items: Item[];
+    extracurriculars: {
+        name: string;
+        predicate: string | null;
+        description: string | null;
+    }[];
+    achievements: { title: string; detail: string }[];
 };
 
 type Props = {
@@ -239,6 +245,82 @@ export default function ReportCardPrint({ backUrl, school, cards }: Props) {
                                 ))}
                             </tbody>
                         </table>
+
+                        <table
+                            className="mt-4 w-full text-[10pt]"
+                            style={{ borderCollapse: 'collapse' }}
+                        >
+                            <thead>
+                                <tr style={{ background: '#f1f5f9' }}>
+                                    <th style={{ ...cell, width: '8mm' }}>
+                                        No
+                                    </th>
+                                    <th style={cell}>Ekstrakurikuler</th>
+                                    <th style={{ ...cell, width: '28mm' }}>
+                                        Predikat
+                                    </th>
+                                    <th style={cell}>Keterangan</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {card.extracurriculars.length === 0 ? (
+                                    <tr>
+                                        <td style={cell} colSpan={4}>
+                                            -
+                                        </td>
+                                    </tr>
+                                ) : (
+                                    card.extracurriculars.map((item, index) => (
+                                        <tr key={`${item.name}-${index}`}>
+                                            <td
+                                                style={cell}
+                                                className="text-center"
+                                            >
+                                                {index + 1}
+                                            </td>
+                                            <td style={cell}>{item.name}</td>
+                                            <td style={cell}>
+                                                {item.predicate ?? '-'}
+                                            </td>
+                                            <td style={cell}>
+                                                {item.description ?? '-'}
+                                            </td>
+                                        </tr>
+                                    ))
+                                )}
+                            </tbody>
+                        </table>
+
+                        {card.achievements.length > 0 && (
+                            <table
+                                className="mt-4 w-full text-[10pt]"
+                                style={{ borderCollapse: 'collapse' }}
+                            >
+                                <thead>
+                                    <tr style={{ background: '#f1f5f9' }}>
+                                        <th style={{ ...cell, width: '8mm' }}>
+                                            No
+                                        </th>
+                                        <th style={cell}>Prestasi</th>
+                                        <th style={cell}>Keterangan</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {card.achievements.map((item, index) => (
+                                        <tr key={`${item.title}-${index}`}>
+                                            <td
+                                                style={cell}
+                                                className="text-center"
+                                            >
+                                                {index + 1}
+                                            </td>
+                                            <td style={cell}>{item.title}</td>
+                                            <td style={cell}>{item.detail}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        )}
 
                         <div className="mt-4 grid grid-cols-[60mm_1fr] gap-4 text-[10pt]">
                             <table style={{ borderCollapse: 'collapse' }}>

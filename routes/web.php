@@ -16,6 +16,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DisciplineController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\ExecutiveDashboardController;
+use App\Http\Controllers\ExtracurricularController;
 use App\Http\Controllers\FeeTypeController;
 use App\Http\Controllers\FinanceReportController;
 use App\Http\Controllers\ForcePasswordController;
@@ -59,11 +60,14 @@ use App\Http\Controllers\QuizController;
 use App\Http\Controllers\ReportCardController;
 use App\Http\Controllers\RoomController;
 use App\Http\Controllers\ScheduleController;
+use App\Http\Controllers\ScholarshipController;
 use App\Http\Controllers\SchoolLetterController;
 use App\Http\Controllers\SchoolSettingController;
 use App\Http\Controllers\ServiceRequestController;
 use App\Http\Controllers\StaffAttendanceController;
 use App\Http\Controllers\StaffController;
+use App\Http\Controllers\StudentAchievementController;
+use App\Http\Controllers\StudentAffairsController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\StudentNoteController;
 use App\Http\Controllers\StudentQuizController;
@@ -424,6 +428,35 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('perpustakaan/peminjaman/{loan}/kembali', [LibraryLoanController::class, 'returnBook'])->name('library.loans.return');
         Route::post('perpustakaan/peminjaman/{loan}/perpanjang', [LibraryLoanController::class, 'extend'])->name('library.loans.extend');
         Route::delete('perpustakaan/peminjaman/{loan}', [LibraryLoanController::class, 'destroy'])->name('library.loans.destroy');
+    });
+
+    // Kesiswaan (Waka Kesiswaan): rekap, ekskul & OSIS, prestasi, beasiswa/PIP
+    Route::middleware('permission:student_affairs.view')->group(function () {
+        Route::get('kesiswaan', [StudentAffairsController::class, 'index'])->name('student-affairs.index');
+        Route::get('kesiswaan/prestasi', [StudentAchievementController::class, 'index'])->name('student-affairs.achievements.index');
+        Route::get('kesiswaan/prestasi/ekspor', [StudentAchievementController::class, 'export'])->name('student-affairs.achievements.export');
+        Route::get('kesiswaan/beasiswa', [ScholarshipController::class, 'index'])->name('student-affairs.scholarships.index');
+        Route::get('kesiswaan/beasiswa/ekspor', [ScholarshipController::class, 'export'])->name('student-affairs.scholarships.export');
+    });
+    Route::middleware('permission:extracurriculars.view')->group(function () {
+        Route::get('kesiswaan/ekskul', [ExtracurricularController::class, 'index'])->name('student-affairs.extracurriculars.index');
+        Route::get('kesiswaan/ekskul/{extracurricular}', [ExtracurricularController::class, 'show'])->name('student-affairs.extracurriculars.show');
+    });
+    Route::middleware(['permission:extracurriculars.assess', 'throttle:60,1'])->group(function () {
+        Route::post('kesiswaan/anggota-ekskul', [ExtracurricularController::class, 'storeMember'])->name('student-affairs.extracurriculars.members.store');
+        Route::put('kesiswaan/anggota-ekskul/{member}', [ExtracurricularController::class, 'updateMember'])->name('student-affairs.extracurriculars.members.update');
+        Route::delete('kesiswaan/anggota-ekskul/{member}', [ExtracurricularController::class, 'destroyMember'])->name('student-affairs.extracurriculars.members.destroy');
+    });
+    Route::middleware(['permission:student_affairs.manage', 'throttle:60,1'])->group(function () {
+        Route::post('kesiswaan/ekskul', [ExtracurricularController::class, 'store'])->name('student-affairs.extracurriculars.store');
+        Route::put('kesiswaan/ekskul/{extracurricular}', [ExtracurricularController::class, 'update'])->name('student-affairs.extracurriculars.update');
+        Route::delete('kesiswaan/ekskul/{extracurricular}', [ExtracurricularController::class, 'destroy'])->name('student-affairs.extracurriculars.destroy');
+        Route::post('kesiswaan/prestasi', [StudentAchievementController::class, 'store'])->name('student-affairs.achievements.store');
+        Route::put('kesiswaan/prestasi/{achievement}', [StudentAchievementController::class, 'update'])->name('student-affairs.achievements.update');
+        Route::delete('kesiswaan/prestasi/{achievement}', [StudentAchievementController::class, 'destroy'])->name('student-affairs.achievements.destroy');
+        Route::post('kesiswaan/beasiswa', [ScholarshipController::class, 'store'])->name('student-affairs.scholarships.store');
+        Route::put('kesiswaan/beasiswa/{scholarship}', [ScholarshipController::class, 'update'])->name('student-affairs.scholarships.update');
+        Route::delete('kesiswaan/beasiswa/{scholarship}', [ScholarshipController::class, 'destroy'])->name('student-affairs.scholarships.destroy');
     });
 
     // Kuis daring (AK-04)

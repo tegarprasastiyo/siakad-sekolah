@@ -7,7 +7,7 @@ use App\Models\User;
 
 /**
  * Batas siswa untuk modul BK & kedisiplinan.
- * null  = tanpa batas (kepala sekolah, atau peran lain yang diberi izin modul).
+ * null  = tanpa batas (kepala sekolah, waka kesiswaan, atau peran lain yang diberi izin modul).
  * array = hanya siswa ini (bk: siswa binaan; wali kelas: siswa kelas perwaliannya).
  */
 final class StudentCareScope
@@ -30,7 +30,7 @@ final class StudentCareScope
         $isBk = $user->hasRole('bk');
         $isWaliKelas = $user->hasRole('wali_kelas');
 
-        if ($user->hasRole('kepala_sekolah') || (! $isBk && ! $isWaliKelas)) {
+        if ($user->hasAnyRole(['kepala_sekolah', 'waka_kesiswaan']) || (! $isBk && ! $isWaliKelas)) {
             return null;
         }
 
