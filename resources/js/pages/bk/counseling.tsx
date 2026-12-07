@@ -1,5 +1,6 @@
 import { router } from '@inertiajs/react';
 import { CircleCheck, CircleDot, Eye, Lock } from 'lucide-react';
+import BkLetterMenu from '@/components/bk/letter-menu';
 import FilterSelect from '@/components/master/filter-select';
 import MasterPage from '@/components/master/master-page';
 import StatCard from '@/components/stat-card';
@@ -147,6 +148,11 @@ export default function CounselingPage({
                             placeholder="Semua kategori"
                         />
                     </>
+                }
+                extraRowActions={(row) =>
+                    can('letters.create') ? (
+                        <BkLetterMenu studentId={row.student_id} />
+                    ) : null
                 }
                 buildValues={(row) => ({
                     student_id: row?.student_id ?? '',

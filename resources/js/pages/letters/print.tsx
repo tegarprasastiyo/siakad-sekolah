@@ -4,6 +4,9 @@ import { useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import ActiveCertificateBody from '@/components/letters/active-certificate-body';
 import LetterSignature from '@/components/letters/letter-signature';
+import PartySignatures, {
+    PARTY_TEMPLATES,
+} from '@/components/letters/party-signatures';
 import Letterhead from '@/components/letters/letterhead';
 import QrCode from '@/components/pmb/qr-code';
 
@@ -412,10 +415,19 @@ export default function PrintLetterPage({
                     {letter.rendered_body ? (
                         <>
                             {certificateBody}
+                            <PartySignatures
+                                templateKey={letter.template_key ?? ''}
+                                studentName={letter.student?.name ?? null}
+                                guardianName={letter.guardian?.name ?? null}
+                            />
                             <LetterSignature
                                 city={city}
                                 date={dateLabel(letter.date)}
-                                title={`${signingCaption} ${schoolName}`}
+                                title={
+                                    PARTY_TEMPLATES[letter.template_key ?? '']
+                                        ? `Mengetahui, ${letter.signer_title}`
+                                        : `${signingCaption} ${schoolName}`
+                                }
                                 signerName={letter.signer_name}
                                 nuptk={letter.signer_nuptk}
                             />

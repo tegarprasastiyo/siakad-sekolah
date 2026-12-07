@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\AcademicYear;
+use App\Models\DisciplinaryRecord;
 use App\Models\LetterTemplate;
 use App\Models\SchoolLetter;
 use App\Models\SchoolSetting;
@@ -10,11 +11,13 @@ use App\Models\ServiceRequest;
 use App\Models\Student;
 use App\Models\Teacher;
 use App\Services\ActivityLogger;
+use App\Support\StudentCareScope;
 use App\Support\TataUsahaScope;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Validation\Rule;
@@ -25,6 +28,11 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class SchoolLetterController extends Controller
 {
+    private const REQUIRED_FREE_TOKENS = [
+        'hari_tanggal', 'waktu', 'tempat', 'keperluan', 'pelanggaran',
+        'isi_perjanjian', 'sanksi', 'isi_pernyataan', 'jam_kembali',
+    ];
+
     public function index(Request $request): Response
     {
         $user = $request->user();
@@ -82,13 +90,21 @@ class SchoolLetterController extends Controller
                 ->first();
         }
         $requestStudent = $serviceRequest?->student;
+        $templates = LetterTemplate::query()->where('is_active', true)
+            ->orderBy('name')
+            ->get(['id', 'code', 'name', 'description', 'subject_template', 'body_template'])
+            ->when($request->query('kategori') === 'bk', fn ($all) => $all->filter(fn (LetterTemplate $template) => str_starts_with($template->code, 'bk_'))->values());
+        $bkPrefill = $serviceRequest === null ? $this->bkPrefill($request, $templates) : null;
+        $requestStudent ??= $bkPrefill['student'] ?? null;
         $headmaster = $setting->headmaster
             ? Teacher::query()->where('name', $setting->headmaster)->first()
             : null;
+        // YEAR() hanya ada di MySQL; SQLite (tes) memakai strftime.
+        $yearSql = SchoolLetter::query()->getConnection()->getDriverName() === 'sqlite' ? "strftime('%Y', letter_date)" : 'YEAR(letter_date)';
 
         return Inertia::render('letters/compose', [
-            'templates' => LetterTemplate::query()->where('is_active', true)->orderBy('name')->get(['id', 'code', 'name', 'description', 'subject_template', 'body_template']),
-            'sequence_counts' => SchoolLetter::query()->where('type', 'keluar')->whereNotNull('template_key')->selectRaw('YEAR(letter_date) as year, COUNT(*) as total')->groupByRaw('YEAR(letter_date)')->pluck('total', 'year'),
+            'templates' => $templates,
+            'sequence_counts' => SchoolLetter::query()->where('type', 'keluar')->whereNotNull('template_key')->selectRaw("{$yearSql} as year, COUNT(*) as total")->groupByRaw($yearSql)->pluck('total', 'year'),
             'students' => $requestStudent ? [[
                 'id' => $requestStudent->id,
                 'name' => $requestStudent->name,
@@ -100,7 +116,7 @@ class SchoolLetterController extends Controller
                 'template_code' => ServiceRequest::LETTER_TEMPLATES[$serviceRequest->type] ?? null,
                 'student_id' => (string) $serviceRequest->student_id,
                 'purpose' => $serviceRequest->purpose,
-            ] : null,
+            ] : ($bkPrefill ? $bkPrefill['prefill'] : null),
             'school' => [
                 'name' => $setting->school_name,
                 'npsn' => $setting->npsn,
@@ -269,6 +285,7 @@ class SchoolLetterController extends Controller
             'nama_sekolah' => $setting->school_name, 'tahun_pelajaran' => $studentYear ?? '',
             'keperluan' => $data['purpose'] ?? '', 'hari_tanggal' => '', 'waktu' => '', 'tempat' => '',
             'nama_petugas' => '', 'jabatan_petugas' => '', 'uraian_tugas' => '',
+            'pelanggaran' => '', 'isi_perjanjian' => '', 'sanksi' => '', 'isi_pernyataan' => '', 'jam_kembali' => '',
             'nama_penandatangan' => $data['signer_name'], 'jabatan_penandatangan' => $data['signer_title'],
             'tanggal_surat' => Carbon::parse($data['letter_date'])->format('d/m/Y'),
         ];
@@ -276,6 +293,17 @@ class SchoolLetterController extends Controller
             if (array_key_exists($key, $values)) {
                 $values[$key] = trim((string) $value);
             }
+        }
+        // Isian bebas pada format BK wajib diisi: surat perjanjian/pernyataan tanpa isi tidak sah.
+        $missing = array_filter(
+            array_intersect($tokens, self::REQUIRED_FREE_TOKENS),
+            fn (string $token) => ($token === 'keperluan' ? trim((string) ($data['purpose'] ?? '')) : $values[$token]) === '',
+        );
+        if (str_starts_with($template->code, 'bk_') && $missing !== []) {
+            throw ValidationException::withMessages(array_combine(
+                array_map(fn (string $token) => $token === 'keperluan' ? 'purpose' : "values.{$token}", $missing),
+                array_map(fn () => 'Wajib diisi.', $missing),
+            ));
         }
         $render = fn (string $text) => preg_replace_callback('/{{\s*([a-zA-Z0-9_]+)\s*}}/', fn ($match) => $values[$match[1]] ?? '', $text);
         $subject = $render($template->subject_template);
@@ -323,7 +351,7 @@ class SchoolLetterController extends Controller
                 'letterhead_name' => $setting->letterhead_name,
                 'letterhead_address' => $setting->letterhead_address,
                 'letterhead_legal' => $setting->letterhead_legal,
-                'student' => $student && $template->code === 'keterangan_aktif' ? [
+                'student' => $student && ($template->code === 'keterangan_aktif' || str_starts_with($template->code, 'bk_')) ? [
                     'name' => $student->name,
                     'nis' => $student->nis,
                     'nisn' => $student->nisn,
@@ -362,6 +390,53 @@ class SchoolLetterController extends Controller
         }
 
         return redirect()->route('letters.digital.print', $letter);
+    }
+
+    /**
+     * Isian awal dari halaman BK: ?templat=bk_...&siswa=ID[&pelanggaran=ID catatan kedisiplinan].
+     *
+     * @param  Collection<int, LetterTemplate>  $templates
+     * @return array{student: Student|null, prefill: array<string, mixed>}|null
+     */
+    private function bkPrefill(Request $request, Collection $templates): ?array
+    {
+        $code = (string) $request->query('templat', '');
+        if (! str_starts_with($code, 'bk_') || ! $templates->contains('code', $code)) {
+            return null;
+        }
+
+        $user = $request->user();
+        $studentId = (string) $request->query('siswa', '');
+        $student = ctype_digit($studentId)
+            ? Student::query()->active()->with('schoolClass:id,name')->find((int) $studentId)
+            : null;
+
+        $values = [];
+        $recordId = (string) $request->query('pelanggaran', '');
+        if ($student !== null && ctype_digit($recordId) && $user->hasPermissionTo('discipline.view')) {
+            StudentCareScope::assert(StudentCareScope::disciplineStudentIds($user), $student->id);
+            $record = DisciplinaryRecord::with('violationType:id,name')->where('student_id', $student->id)->find((int) $recordId);
+            if ($record !== null) {
+                $values['pelanggaran'] = ($record->violationType?->name ?? 'Pelanggaran tata tertib')
+                    .' pada '.$record->occurred_on->locale('id')->translatedFormat('j F Y')
+                    .($record->description ? ': '.$record->description : '');
+            }
+        }
+
+        $isCounselor = $user->hasRole('bk');
+
+        return [
+            'student' => $student,
+            'prefill' => [
+                'service_request_id' => null,
+                'template_code' => $code,
+                'student_id' => $student ? (string) $student->id : '',
+                'purpose' => $code === 'bk_panggilan' ? 'pembinaan dan konsultasi mengenai ananda' : '',
+                'values' => $values,
+                'signer_name' => $isCounselor ? $user->name : null,
+                'signer_title' => $isCounselor ? 'Guru Bimbingan dan Konseling' : null,
+            ],
+        ];
     }
 
     private function romanMonth(int $month): string

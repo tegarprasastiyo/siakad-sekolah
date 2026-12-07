@@ -157,6 +157,7 @@ class Navigation
                 'items' => [
                     ['key' => 'counseling', 'title' => 'Catatan Konseling', 'href' => '/bk/konseling', 'permission' => 'counseling.view'],
                     ['key' => 'discipline', 'title' => 'Kedisiplinan', 'href' => '/bk/kedisiplinan', 'permission' => 'discipline.view'],
+                    ['key' => 'bk-letters', 'title' => 'Surat BK', 'href' => '/letters/buat?kategori=bk', 'permission' => 'letters.create'],
                     ['key' => 'violation-types', 'title' => 'Jenis Pelanggaran', 'href' => '/bk/jenis-pelanggaran', 'permission' => 'violation_types.view'],
                 ],
             ],

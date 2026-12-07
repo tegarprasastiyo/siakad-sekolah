@@ -11,8 +11,12 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import ActiveCertificateBody from '@/components/letters/active-certificate-body';
 import LetterSignature from '@/components/letters/letter-signature';
+import PartySignatures, {
+    PARTY_TEMPLATES,
+} from '@/components/letters/party-signatures';
 import Letterhead from '@/components/letters/letterhead';
 
 type StudentSummary = {
@@ -48,12 +52,15 @@ type Props = {
     students: StudentSummary[];
     school: School;
     sequence_counts: Record<string, number>;
-    /** LS-02: surat dibuat dari pengajuan layanan siswa. */
+    /** LS-02: surat dari pengajuan layanan siswa; atau isian awal dari halaman BK. */
     prefill?: {
-        service_request_id: number;
+        service_request_id: number | null;
         template_code: string | null;
         student_id: string;
         purpose: string;
+        values?: Record<string, string>;
+        signer_name?: string | null;
+        signer_title?: string | null;
     } | null;
 };
 type FormData = {
@@ -93,6 +100,11 @@ const labels: Record<string, string> = {
     nama_petugas: 'Nama petugas',
     jabatan_petugas: 'Jabatan petugas',
     uraian_tugas: 'Uraian tugas',
+    pelanggaran: 'Pelanggaran yang dilakukan',
+    isi_perjanjian: 'Isi perjanjian',
+    sanksi: 'Sanksi bila melanggar',
+    isi_pernyataan: 'Isi pernyataan',
+    jam_kembali: 'Kembali pukul',
     nama_penandatangan: 'Nama penandatangan',
     jabatan_penandatangan: 'Jabatan penandatangan',
     tanggal_surat: 'Tanggal surat',
@@ -113,6 +125,40 @@ const autoFields = new Set([
     'tahun_pelajaran',
     'tanggal_surat',
 ]);
+const longTokens = new Set([
+    'pelanggaran',
+    'isi_perjanjian',
+    'sanksi',
+    'isi_pernyataan',
+]);
+const tokenPlaceholders: Record<string, string> = {
+    hari_tanggal: 'Contoh: Senin, 14 Desember 2026',
+    waktu: 'Contoh: 09.00 WIB',
+    tempat: 'Contoh: Ruang BK',
+    jam_kembali: 'Contoh: 11.00 WIB, atau "tidak kembali"',
+    isi_perjanjian:
+        'Contoh: tidak mengulangi perbuatan, datang tepat waktu, dan mematuhi tata tertib sekolah.',
+    sanksi: 'Contoh: dikembalikan kepada orang tua/wali.',
+    isi_pernyataan:
+        'Contoh: saya tidak akan membawa telepon genggam ke kelas selama jam pelajaran.',
+};
+const DEFAULT_PURPOSE = 'melengkapi persyaratan administrasi';
+const classificationFor = (code: string | undefined) => {
+    switch (code) {
+        case 'undangan_wali':
+        case 'bk_panggilan':
+            return '400.3.5.02';
+        case 'surat_tugas':
+            return '400.3.5.08';
+        case 'bk_perjanjian':
+        case 'bk_pernyataan':
+            return '400.3.5.06';
+        case 'bk_izin_keluar':
+            return '400.3.5.15';
+        default:
+            return '400.3.5.09';
+    }
+};
 const classificationCodes = [
     ['400.3.5.01', 'SK Pengangkatan PTK'],
     ['400.3.5.02', 'Surat Undangan'],
@@ -184,25 +230,28 @@ export default function ComposeLetterPage({
             ? prefill.template_code
             : null;
     const form = useForm<FormData>({
-        service_request_id: prefill ? String(prefill.service_request_id) : '',
+        service_request_id: prefill?.service_request_id
+            ? String(prefill.service_request_id)
+            : '',
         template_code: prefillTemplate ?? templates[0]?.code ?? '',
         student_id: prefill?.student_id ?? '',
         guardian_id: '',
         letter_date: today(),
         paper_size: 'legal',
         numbering_mode: 'automatic',
-        classification_code:
-            (prefillTemplate ?? templates[0]?.code) === 'undangan_wali'
-                ? '400.3.5.02'
-                : (prefillTemplate ?? templates[0]?.code) === 'surat_tugas'
-                  ? '400.3.5.08'
-                  : '400.3.5.09',
+        classification_code: classificationFor(
+            prefillTemplate ?? templates[0]?.code,
+        ),
         unit_code: 'SMK AS SYIFA',
         manual_number: '',
-        purpose: prefill?.purpose ?? 'melengkapi persyaratan administrasi',
-        signer_name: school.headmaster ?? '',
-        signer_title: 'Kepala Sekolah',
-        values: {},
+        purpose:
+            prefill?.purpose ??
+            ((prefillTemplate ?? templates[0]?.code)?.startsWith('bk_')
+                ? ''
+                : DEFAULT_PURPOSE),
+        signer_name: prefill?.signer_name ?? school.headmaster ?? '',
+        signer_title: prefill?.signer_title ?? 'Kepala Sekolah',
+        values: prefill?.values ?? {},
     });
     const template =
         templates.find((item) => item.code === form.data.template_code) ??
@@ -401,7 +450,7 @@ export default function ComposeLetterPage({
                         </CardHeader>
                         <CardContent>
                             <form onSubmit={submit} className="space-y-5">
-                                {prefill && (
+                                {prefill?.service_request_id && (
                                     <div className="rounded-md border border-dashed bg-muted/40 px-3 py-2 text-sm">
                                         Surat ini dibuat untuk pengajuan layanan
                                         #{prefill.service_request_id}. Setelah
@@ -423,12 +472,21 @@ export default function ComposeLetterPage({
                                         id="template"
                                         className="h-10 rounded-md border bg-background px-3 text-sm"
                                         value={form.data.template_code}
-                                        onChange={(e) =>
-                                            form.setData(
-                                                'template_code',
-                                                e.target.value,
-                                            )
-                                        }
+                                        onChange={(e) => {
+                                            const code = e.target.value;
+                                            form.setData((data) => ({
+                                                ...data,
+                                                template_code: code,
+                                                classification_code:
+                                                    classificationFor(code),
+                                                purpose:
+                                                    code.startsWith('bk_') &&
+                                                    data.purpose ===
+                                                        DEFAULT_PURPOSE
+                                                        ? ''
+                                                        : data.purpose,
+                                            }));
+                                        }}
                                     >
                                         {templates.map((item) => (
                                             <option
@@ -517,8 +575,8 @@ export default function ComposeLetterPage({
                                                 tokens.includes(
                                                     'alamat_wali',
                                                 )) && (
-                                                <div className="space-y-2 rounded-md border border-amber-300 bg-amber-50 p-3">
-                                                    <p className="text-xs text-amber-900">
+                                                <div className="space-y-2 rounded-md border border-amber-300 bg-amber-50 p-3 dark:border-amber-700/60 dark:bg-amber-900/40">
+                                                    <p className="text-xs text-amber-900 dark:text-amber-200">
                                                         Isi hanya jika surat
                                                         memerlukan nama atau
                                                         alamat wali tertentu.
@@ -536,6 +594,7 @@ export default function ComposeLetterPage({
                                                             </Label>
                                                             <Input
                                                                 id="guardian-name-manual"
+                                                                className="bg-background"
                                                                 value={
                                                                     form.data
                                                                         .values
@@ -569,6 +628,7 @@ export default function ComposeLetterPage({
                                                             </Label>
                                                             <Input
                                                                 id="guardian-address-manual"
+                                                                className="bg-background"
                                                                 value={
                                                                     form.data
                                                                         .values
@@ -832,20 +892,70 @@ export default function ComposeLetterPage({
                                                     )}{' '}
                                                 *
                                             </Label>
-                                            <Input
-                                                id={`value-${token}`}
-                                                value={
-                                                    form.data.values[token] ??
-                                                    ''
-                                                }
-                                                onChange={(e) =>
-                                                    form.setData('values', {
-                                                        ...form.data.values,
-                                                        [token]: e.target.value,
-                                                    })
-                                                }
-                                                placeholder={`Isi ${labels[token]?.toLocaleLowerCase('id-ID') ?? token}`}
-                                            />
+                                            {longTokens.has(token) ? (
+                                                <Textarea
+                                                    id={`value-${token}`}
+                                                    rows={3}
+                                                    value={
+                                                        form.data.values[
+                                                            token
+                                                        ] ?? ''
+                                                    }
+                                                    onChange={(e) =>
+                                                        form.setData('values', {
+                                                            ...form.data.values,
+                                                            [token]:
+                                                                e.target.value,
+                                                        })
+                                                    }
+                                                    placeholder={
+                                                        tokenPlaceholders[
+                                                            token
+                                                        ] ??
+                                                        `Isi ${labels[token]?.toLocaleLowerCase('id-ID') ?? token}`
+                                                    }
+                                                />
+                                            ) : (
+                                                <Input
+                                                    id={`value-${token}`}
+                                                    value={
+                                                        form.data.values[
+                                                            token
+                                                        ] ?? ''
+                                                    }
+                                                    onChange={(e) =>
+                                                        form.setData('values', {
+                                                            ...form.data.values,
+                                                            [token]:
+                                                                e.target.value,
+                                                        })
+                                                    }
+                                                    placeholder={
+                                                        tokenPlaceholders[
+                                                            token
+                                                        ] ??
+                                                        `Isi ${labels[token]?.toLocaleLowerCase('id-ID') ?? token}`
+                                                    }
+                                                />
+                                            )}
+                                            {(
+                                                form.errors as Record<
+                                                    string,
+                                                    string | undefined
+                                                >
+                                            )[`values.${token}`] && (
+                                                <p className="text-xs text-destructive">
+                                                    {
+                                                        (
+                                                            form.errors as Record<
+                                                                string,
+                                                                | string
+                                                                | undefined
+                                                            >
+                                                        )[`values.${token}`]
+                                                    }
+                                                </p>
+                                            )}
                                         </div>
                                     ))}
                                 {tokens.includes('keperluan') && (
@@ -863,6 +973,11 @@ export default function ComposeLetterPage({
                                                 )
                                             }
                                         />
+                                        {form.errors.purpose && (
+                                            <p className="text-xs text-destructive">
+                                                {form.errors.purpose}
+                                            </p>
+                                        )}
                                     </div>
                                 )}
                                 <div className="grid gap-4 sm:grid-cols-2">
@@ -992,12 +1107,23 @@ export default function ComposeLetterPage({
                                         : 'Pilih format untuk melihat isi surat.'}
                                 </p>
                             )}
+                            <PartySignatures
+                                templateKey={template?.code ?? ''}
+                                studentName={student?.name ?? null}
+                                guardianName={
+                                    form.data.values.nama_wali || null
+                                }
+                            />
                             <LetterSignature
                                 city={(school.city ?? 'Kisaran')
                                     .split(',')[0]
                                     .trim()}
                                 date={dateLabel(form.data.letter_date)}
-                                title={`${signatureTitle} ${school.name}`}
+                                title={
+                                    PARTY_TEMPLATES[template?.code ?? '']
+                                        ? `Mengetahui, ${form.data.signer_title}`
+                                        : `${signatureTitle} ${school.name}`
+                                }
                                 signerName={
                                     form.data.signer_name ||
                                     'Nama penandatangan'

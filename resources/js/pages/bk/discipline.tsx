@@ -1,5 +1,6 @@
 import { Link, router } from '@inertiajs/react';
 import { CalendarDays, FileText, ListChecks, Sigma, Users } from 'lucide-react';
+import BkLetterMenu from '@/components/bk/letter-menu';
 import FilterSelect from '@/components/master/filter-select';
 import MasterPage from '@/components/master/master-page';
 import StatCard from '@/components/stat-card';
@@ -138,9 +139,9 @@ export default function DisciplinePage({
                 headerExtra={
                     can('letters.create') ? (
                         <Button size="sm" variant="outline" asChild>
-                            <Link href="/letters/buat">
+                            <Link href="/letters/buat?kategori=bk">
                                 <FileText className="size-4" />
-                                Surat panggilan
+                                Surat BK
                             </Link>
                         </Button>
                     ) : undefined
@@ -156,6 +157,14 @@ export default function DisciplinePage({
                             placeholder="Semua kelas"
                         />
                     ) : undefined
+                }
+                extraRowActions={(row) =>
+                    can('letters.create') ? (
+                        <BkLetterMenu
+                            studentId={row.student_id}
+                            disciplineId={row.id}
+                        />
+                    ) : null
                 }
                 buildValues={(row) => ({
                     student_id: row?.student_id ?? '',
