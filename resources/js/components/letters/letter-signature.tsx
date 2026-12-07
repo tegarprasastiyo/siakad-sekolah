@@ -4,12 +4,16 @@ export default function LetterSignature({
     title,
     signerName,
     nuptk,
+    signatureUrl = null,
+    stampUrl = null,
 }: {
     city: string;
     date: string;
     title: string;
     signerName: string;
     nuptk: string | null;
+    signatureUrl?: string | null;
+    stampUrl?: string | null;
 }) {
     return (
         <div
@@ -25,7 +29,22 @@ export default function LetterSignature({
                 <span>{date}</span>
             </div>
             <p className="mt-1 text-left">{title}</p>
-            <div className="h-[24mm]" aria-hidden="true" />
+            <div className="relative h-[24mm]">
+                {stampUrl && (
+                    <img
+                        src={stampUrl}
+                        alt="Stempel sekolah"
+                        className="absolute top-[-4mm] left-[-14mm] h-[30mm] w-[30mm] object-contain opacity-90"
+                    />
+                )}
+                {signatureUrl && (
+                    <img
+                        src={signatureUrl}
+                        alt={`Tanda tangan ${signerName}`}
+                        className="absolute top-0 left-0 h-[24mm] max-w-[60mm] object-contain"
+                    />
+                )}
+            </div>
             <p className="text-left font-bold whitespace-nowrap underline underline-offset-2">
                 {signerName}
             </p>

@@ -54,6 +54,7 @@ class RolePermissionSeeder extends Seeder
      */
     private const MODULE_GRANTS = [
         'homeroom.view' => ['homeroom', 'Melihat Rekap Wali Kelas', ['wali_kelas', 'kepala_sekolah']],
+        'letters.sign' => ['letters', 'Membubuhkan TTD & Stempel Digital', ['tata_usaha', 'kepala_sekolah', 'operator']],
         'homeroom.message' => ['homeroom', 'Mengirim Pesan Massal ke Orang Tua Kelas', ['wali_kelas']],
         'student_notes.view' => ['student_notes', 'Melihat Catatan Siswa', ['wali_kelas', 'bk', 'kepala_sekolah']],
         'student_notes.create' => ['student_notes', 'Menambah Catatan Siswa', ['wali_kelas']],
@@ -199,7 +200,8 @@ class RolePermissionSeeder extends Seeder
             ),
             'waka' => array_merge(['announcements.view'], $messaging),
             'tata_usaha' => array_merge(
-                ['announcements.view', 'pmb.view', 'pmb.update', 'letters.view', 'letters.create', 'letters.update', 'letters.delete', 'letter_templates.view'],
+                ['announcements.view', 'pmb.view', 'pmb.update', 'letters.view', 'letters.create', 'letters.update', 'letters.delete'],
+                ['letter_templates.view', 'letter_templates.create', 'letter_templates.update', 'letter_templates.delete'],
                 $messaging,
             ),
             'kepegawaian' => array_merge([

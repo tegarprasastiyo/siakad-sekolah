@@ -49,6 +49,10 @@ type PrintLetter = {
     signer_name: string;
     signer_title: string;
     signer_nuptk: string | null;
+    sifat?: string | null;
+    lampiran?: string | null;
+    signature_url?: string | null;
+    stamp_url?: string | null;
 };
 type Props = {
     /** Diisi saat pemohon layanan membuka suratnya: tombol terbit disembunyikan. */
@@ -319,7 +323,9 @@ export default function PrintLetterPage({
 
     return (
         <>
-            <Head title={`${letter.number} — Surat Keterangan Aktif`} />
+            <Head
+                title={`${letter.number} — ${letter.template_name || 'Surat Keterangan Aktif'}`}
+            />
             <style>{`
                 @page { size: ${paperSize === 'legal' ? 'legal' : 'A4'}; margin: 0; }
                 .letterhead-rules { display: grid; gap: 1mm; }
@@ -404,6 +410,15 @@ export default function PrintLetterPage({
                             {letter.template_name || 'Surat Keterangan Aktif'}
                         </h2>
                         <p className="mt-1">Nomor: {letter.number}</p>
+                        {(letter.sifat || letter.lampiran) && (
+                            <p className="mt-0.5 text-[11pt]">
+                                {letter.sifat ? `Sifat: ${letter.sifat}` : ''}
+                                {letter.sifat && letter.lampiran ? ' · ' : ''}
+                                {letter.lampiran
+                                    ? `Lampiran: ${letter.lampiran}`
+                                    : ''}
+                            </p>
+                        )}
                         {letter.template_key !== 'keterangan_aktif' &&
                             letter.rendered_subject && (
                                 <p className="mt-1">
@@ -430,6 +445,8 @@ export default function PrintLetterPage({
                                 }
                                 signerName={letter.signer_name}
                                 nuptk={letter.signer_nuptk}
+                                signatureUrl={letter.signature_url}
+                                stampUrl={letter.stamp_url}
                             />
                             <div className="mt-7 text-[9pt]">
                                 Tembusan: Arsip
@@ -538,6 +555,8 @@ export default function PrintLetterPage({
                                 title={`${signingCaption} ${schoolName}`}
                                 signerName={letter.signer_name}
                                 nuptk={letter.signer_nuptk}
+                                signatureUrl={letter.signature_url}
+                                stampUrl={letter.stamp_url}
                             />
 
                             <div className="mt-7 text-[9pt]">

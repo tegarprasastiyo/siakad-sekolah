@@ -1,4 +1,5 @@
 import { FormEvent, useEffect, useMemo, useState } from 'react';
+import type { SelectOption } from '@/types';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { ArrowLeft, Check, FilePlus2, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -28,6 +29,7 @@ type StudentSummary = {
 type Template = {
     id: number;
     code: string;
+    classification_code: string | null;
     name: string;
     description: string | null;
     subject_template: string;
@@ -46,12 +48,20 @@ type School = {
     letterhead_name: string | null;
     letterhead_address: string | null;
     letterhead_legal: string | null;
+    unit_code: string;
 };
 type Props = {
     templates: Template[];
     students: StudentSummary[];
     school: School;
     sequence_counts: Record<string, number>;
+    codes: SelectOption[];
+    signature: {
+        available: boolean;
+        stamp: boolean;
+        signer: string | null;
+        can_sign: boolean;
+    };
     /** LS-02: surat dari pengajuan layanan siswa; atau isian awal dari halaman BK. */
     prefill?: {
         service_request_id: number | null;
@@ -77,9 +87,18 @@ type FormData = {
     purpose: string;
     signer_name: string;
     signer_title: string;
+    sifat: string;
+    lampiran: string;
+    digital_sign: boolean;
     values: Record<string, string>;
 };
+const NATURES = ['Biasa', 'Penting', 'Segera', 'Rahasia'];
 const labels: Record<string, string> = {
+    tujuan_surat: 'Kepada (tujuan surat)',
+    nama_kegiatan: 'Nama kegiatan / acara',
+    latar_belakang: 'Sehubungan dengan',
+    perihal_pemberitahuan: 'Perihal pemberitahuan',
+    isi_pemberitahuan: 'Isi pemberitahuan',
     nama_siswa: 'Nama siswa',
     nis: 'NIS',
     nisn: 'NISN',
@@ -126,6 +145,9 @@ const autoFields = new Set([
     'tanggal_surat',
 ]);
 const longTokens = new Set([
+    'tujuan_surat',
+    'latar_belakang',
+    'isi_pemberitahuan',
     'pelanggaran',
     'isi_perjanjian',
     'sanksi',
@@ -143,36 +165,6 @@ const tokenPlaceholders: Record<string, string> = {
         'Contoh: saya tidak akan membawa telepon genggam ke kelas selama jam pelajaran.',
 };
 const DEFAULT_PURPOSE = 'melengkapi persyaratan administrasi';
-const classificationFor = (code: string | undefined) => {
-    switch (code) {
-        case 'undangan_wali':
-        case 'bk_panggilan':
-            return '400.3.5.02';
-        case 'surat_tugas':
-            return '400.3.5.08';
-        case 'bk_perjanjian':
-        case 'bk_pernyataan':
-            return '400.3.5.06';
-        case 'bk_izin_keluar':
-            return '400.3.5.15';
-        default:
-            return '400.3.5.09';
-    }
-};
-const classificationCodes = [
-    ['400.3.5.01', 'SK Pengangkatan PTK'],
-    ['400.3.5.02', 'Surat Undangan'],
-    ['400.3.5.03', 'Pelatihan / Bimtek / Sosialisasi'],
-    ['400.3.5.06', 'Surat Pernyataan'],
-    ['400.3.5.08', 'Surat Tugas'],
-    ['400.3.5.09', 'Surat Keterangan Siswa'],
-    ['400.3.5.10', 'Surat Rekomendasi'],
-    ['400.3.5.12', 'Perjalanan Dinas (SPPD)'],
-    ['400.3.5.15', 'Surat Pengantar'],
-    ['400.3.11.1', 'Penilaian Akademik'],
-    ['400.3.11.2', 'Penilaian Non Akademik'],
-    ['400.3.11.3', 'Analisis dan Sistem Penilaian'],
-] as const;
 const today = () =>
     new Date(Date.now() - new Date().getTimezoneOffset() * 60000)
         .toISOString()
@@ -211,8 +203,17 @@ export default function ComposeLetterPage({
     students,
     school,
     sequence_counts,
+    codes,
+    signature,
     prefill = null,
 }: Props) {
+    const classificationFor = (code: string | undefined) =>
+        templates.find((item) => item.code === code)?.classification_code ??
+        String(codes[0]?.value ?? '');
+    const signerOwns = (name: string) =>
+        !!signature.signer &&
+        name.trim().toLocaleLowerCase('id-ID') ===
+            signature.signer.trim().toLocaleLowerCase('id-ID');
     const [search, setSearch] = useState('');
     const [studentOptions, setStudentOptions] = useState(students);
     const [lookupLoading, setLookupLoading] = useState(false);
@@ -242,7 +243,7 @@ export default function ComposeLetterPage({
         classification_code: classificationFor(
             prefillTemplate ?? templates[0]?.code,
         ),
-        unit_code: 'SMK AS SYIFA',
+        unit_code: school.unit_code,
         manual_number: '',
         purpose:
             prefill?.purpose ??
@@ -251,6 +252,9 @@ export default function ComposeLetterPage({
                 : DEFAULT_PURPOSE),
         signer_name: prefill?.signer_name ?? school.headmaster ?? '',
         signer_title: prefill?.signer_title ?? 'Kepala Sekolah',
+        sifat: 'Biasa',
+        lampiran: '',
+        digital_sign: false,
         values: prefill?.values ?? {},
     });
     const template =
@@ -357,6 +361,10 @@ export default function ComposeLetterPage({
         );
     const submit = (event: FormEvent) => {
         event.preventDefault();
+        form.transform((data) => ({
+            ...data,
+            digital_sign: data.digital_sign && signerOwns(data.signer_name),
+        }));
         form.post('/letters/buat', { preserveScroll: true });
     };
     const numberParts = form.data.letter_date.split('-');
@@ -794,17 +802,16 @@ export default function ComposeLetterPage({
                                                             )
                                                         }
                                                     >
-                                                        {classificationCodes.map(
-                                                            ([code, title]) => (
-                                                                <option
-                                                                    key={code}
-                                                                    value={code}
-                                                                >
-                                                                    {code} —{' '}
-                                                                    {title}
-                                                                </option>
-                                                            ),
-                                                        )}
+                                                        {codes.map((code) => (
+                                                            <option
+                                                                key={code.value}
+                                                                value={
+                                                                    code.value
+                                                                }
+                                                            >
+                                                                {code.label}
+                                                            </option>
+                                                        ))}
                                                     </select>
                                                 </div>
                                                 <div className="grid gap-2">
@@ -1022,6 +1029,102 @@ export default function ComposeLetterPage({
                                         )}
                                     </div>
                                 </div>
+                                <div className="grid gap-4 sm:grid-cols-2">
+                                    <div className="grid gap-2">
+                                        <Label htmlFor="letter-nature">
+                                            Sifat surat
+                                        </Label>
+                                        <select
+                                            id="letter-nature"
+                                            className="h-10 rounded-md border bg-background px-3 text-sm"
+                                            value={form.data.sifat}
+                                            onChange={(e) =>
+                                                form.setData(
+                                                    'sifat',
+                                                    e.target.value,
+                                                )
+                                            }
+                                        >
+                                            {NATURES.map((nature) => (
+                                                <option
+                                                    key={nature}
+                                                    value={nature}
+                                                >
+                                                    {nature}
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </div>
+                                    <div className="grid gap-2">
+                                        <Label htmlFor="letter-attachment">
+                                            Lampiran
+                                        </Label>
+                                        <Input
+                                            id="letter-attachment"
+                                            value={form.data.lampiran}
+                                            onChange={(e) =>
+                                                form.setData(
+                                                    'lampiran',
+                                                    e.target.value,
+                                                )
+                                            }
+                                            placeholder="Contoh: 1 berkas (kosongkan bila tidak ada)"
+                                            maxLength={100}
+                                        />
+                                        {form.errors.lampiran && (
+                                            <p className="text-xs text-destructive">
+                                                {form.errors.lampiran}
+                                            </p>
+                                        )}
+                                    </div>
+                                </div>
+                                {signature.can_sign && (
+                                    <div className="rounded-md border p-3">
+                                        <label className="flex items-start gap-2 text-sm">
+                                            <input
+                                                type="checkbox"
+                                                className="mt-1 accent-primary"
+                                                checked={form.data.digital_sign}
+                                                disabled={
+                                                    !signature.available ||
+                                                    !signerOwns(
+                                                        form.data.signer_name,
+                                                    )
+                                                }
+                                                onChange={(e) =>
+                                                    form.setData(
+                                                        'digital_sign',
+                                                        e.target.checked,
+                                                    )
+                                                }
+                                            />
+                                            <span>
+                                                <span className="block font-medium">
+                                                    Bubuhkan TTD
+                                                    {signature.stamp
+                                                        ? ' & stempel'
+                                                        : ''}{' '}
+                                                    digital
+                                                </span>
+                                                <span className="text-xs text-muted-foreground">
+                                                    {!signature.available
+                                                        ? 'TTD digital belum diunggah di menu TTD, Stempel & Kop.'
+                                                        : signerOwns(
+                                                                form.data
+                                                                    .signer_name,
+                                                            )
+                                                          ? `Atas nama ${signature.signer}. Tercatat di log dan bisa diverifikasi lewat QR.`
+                                                          : `Hanya tersedia bila penandatangan ${signature.signer}.`}
+                                                </span>
+                                            </span>
+                                        </label>
+                                        {form.errors.digital_sign && (
+                                            <p className="mt-1 text-xs text-destructive">
+                                                {form.errors.digital_sign}
+                                            </p>
+                                        )}
+                                    </div>
+                                )}
                                 <div className="rounded-md border bg-muted/40 p-3 text-xs leading-relaxed text-muted-foreground">
                                     <strong className="text-foreground">
                                         Nomor surat{' '}

@@ -4,6 +4,9 @@ import {
     ArrowDownToLine,
     ArrowLeft,
     ArrowRight,
+    Download,
+    Hash,
+    Stamp,
     FilePlus2,
     Inbox,
     Mail,
@@ -32,7 +35,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { nextPageUrl, previousPageUrl } from '@/lib/pagination';
-import type { Paginated } from '@/types';
+import type { Paginated, SelectOption } from '@/types';
 
 type Letter = {
     id: number;
@@ -54,7 +57,13 @@ type Props = {
     letters: Paginated<Letter>;
     filters: { search: string; type: string; status: string };
     summary: { masuk: number; keluar: number; perlu_tindak_lanjut: number };
-    can: { create: boolean; update: boolean; delete: boolean };
+    can: { create: boolean; update: boolean; delete: boolean; manage: boolean };
+    codes: SelectOption[];
+    unit_code: string;
+    next_numbers: {
+        masuk: Record<string, number>;
+        keluar: Record<string, number>;
+    };
 };
 type FormData = {
     type: string;
@@ -68,7 +77,25 @@ type FormData = {
     notes: string;
     attachment: File | null;
     remove_attachment: boolean;
+    auto_number: boolean;
+    classification_code: string;
+    unit_code: string;
 };
+const ROMAN = [
+    '',
+    'I',
+    'II',
+    'III',
+    'IV',
+    'V',
+    'VI',
+    'VII',
+    'VIII',
+    'IX',
+    'X',
+    'XI',
+    'XII',
+];
 
 const initial: FormData = {
     type: 'masuk',
@@ -84,6 +111,9 @@ const initial: FormData = {
     notes: '',
     attachment: null,
     remove_attachment: false,
+    auto_number: true,
+    classification_code: '',
+    unit_code: '',
 };
 
 function formatDate(value: string | null): string {
@@ -109,7 +139,23 @@ function statusLabel(status: string): string {
     );
 }
 
-export default function LettersPage({ letters, filters, summary, can }: Props) {
+export default function LettersPage({
+    letters,
+    filters,
+    summary,
+    can,
+    codes,
+    unit_code,
+    next_numbers,
+}: Props) {
+    const freshForm = (): FormData => ({
+        ...initial,
+        classification_code: String(codes[0]?.value ?? ''),
+        unit_code,
+    });
+    const [exportYear, setExportYear] = useState(
+        String(new Date().getFullYear()),
+    );
     const [dialogOpen, setDialogOpen] = useState(false);
     const [editing, setEditing] = useState<Letter | null>(null);
     const [searchText, setSearchText] = useState(filters.search);
@@ -144,8 +190,11 @@ export default function LettersPage({ letters, filters, summary, can }: Props) {
                       notes: editing.notes ?? '',
                       attachment: null,
                       remove_attachment: false,
+                      auto_number: false,
+                      classification_code: '',
+                      unit_code: '',
                   }
-                : initial,
+                : freshForm(),
         );
         form.clearErrors();
         // Initialize once when a record is selected or dialog opens.
@@ -201,6 +250,15 @@ export default function LettersPage({ letters, filters, summary, can }: Props) {
         }
     };
 
+    const [previewYear = '', previewMonth = '1'] =
+        form.data.letter_date.split('-');
+    const previewSequence = String(
+        (next_numbers[form.data.type === 'masuk' ? 'masuk' : 'keluar'][
+            previewYear
+        ] ?? 0) + 1,
+    ).padStart(3, '0');
+    const keluarAuto =
+        !editing && form.data.type === 'keluar' && form.data.auto_number;
     const statuses =
         form.data.type === 'masuk'
             ? [
@@ -232,6 +290,43 @@ export default function LettersPage({ letters, filters, summary, can }: Props) {
                     </div>
                     {can.create && (
                         <div className="flex flex-wrap gap-2">
+                            <div className="flex items-center gap-1">
+                                <Input
+                                    type="number"
+                                    aria-label="Tahun buku agenda"
+                                    className="w-24"
+                                    min={2000}
+                                    max={2100}
+                                    value={exportYear}
+                                    onChange={(e) =>
+                                        setExportYear(e.target.value)
+                                    }
+                                />
+                                <Button asChild variant="outline">
+                                    <a
+                                        href={`/letters/ekspor?${new URLSearchParams({ tahun: exportYear, ...(filters.type ? { type: filters.type } : {}) }).toString()}`}
+                                    >
+                                        <Download className="mr-2 size-4" />
+                                        Buku Agenda
+                                    </a>
+                                </Button>
+                            </div>
+                            {can.manage && (
+                                <>
+                                    <Button asChild variant="outline">
+                                        <Link href="/letters/kode">
+                                            <Hash className="mr-2 size-4" />
+                                            Kode Surat
+                                        </Link>
+                                    </Button>
+                                    <Button asChild variant="outline">
+                                        <Link href="/letters/pengaturan">
+                                            <Stamp className="mr-2 size-4" />
+                                            TTD & Stempel
+                                        </Link>
+                                    </Button>
+                                </>
+                            )}
                             <Button asChild>
                                 <Link href="/letters/buat">
                                     <FilePlus2 className="mr-2 size-4" />
@@ -675,7 +770,11 @@ export default function LettersPage({ letters, filters, summary, can }: Props) {
                                             e.target.value,
                                         )
                                     }
-                                    placeholder="Contoh: 012/SMK/X/2026"
+                                    placeholder={
+                                        !editing && form.data.type === 'masuk'
+                                            ? `Kosongkan: otomatis ${previewSequence} / SM / ${previewYear}`
+                                            : 'Contoh: 012/SMK/X/2026'
+                                    }
                                 />
                                 {form.errors.agenda_number && (
                                     <p className="text-xs text-destructive">
@@ -687,22 +786,108 @@ export default function LettersPage({ letters, filters, summary, can }: Props) {
                                 <Label htmlFor="letter-number">
                                     Nomor surat
                                 </Label>
-                                <Input
-                                    id="letter-number"
-                                    value={form.data.letter_number}
-                                    onChange={(e) =>
-                                        form.setData(
-                                            'letter_number',
-                                            e.target.value,
-                                        )
-                                    }
-                                />
+                                {!editing && form.data.type === 'keluar' && (
+                                    <label className="flex items-center gap-2 text-xs">
+                                        <input
+                                            type="checkbox"
+                                            className="accent-primary"
+                                            checked={form.data.auto_number}
+                                            onChange={(e) =>
+                                                form.setData(
+                                                    'auto_number',
+                                                    e.target.checked,
+                                                )
+                                            }
+                                        />
+                                        Beri nomor otomatis
+                                    </label>
+                                )}
+                                {keluarAuto ? (
+                                    <p className="rounded-md bg-muted/50 px-3 py-2 font-mono text-xs break-words">
+                                        {previewSequence} /{' '}
+                                        {form.data.classification_code || '…'} /{' '}
+                                        {form.data.unit_code || '…'} /{' '}
+                                        {ROMAN[Number(previewMonth)] ?? 'I'} /{' '}
+                                        {previewYear}
+                                    </p>
+                                ) : (
+                                    <Input
+                                        id="letter-number"
+                                        value={form.data.letter_number}
+                                        onChange={(e) =>
+                                            form.setData(
+                                                'letter_number',
+                                                e.target.value,
+                                            )
+                                        }
+                                    />
+                                )}
                                 {form.errors.letter_number && (
                                     <p className="text-xs text-destructive">
                                         {form.errors.letter_number}
                                     </p>
                                 )}
                             </div>
+                            {keluarAuto && (
+                                <>
+                                    <div className="grid gap-2">
+                                        <Label htmlFor="register-code">
+                                            Kode surat *
+                                        </Label>
+                                        <select
+                                            id="register-code"
+                                            className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+                                            value={
+                                                form.data.classification_code
+                                            }
+                                            onChange={(e) =>
+                                                form.setData(
+                                                    'classification_code',
+                                                    e.target.value,
+                                                )
+                                            }
+                                        >
+                                            {codes.map((code) => (
+                                                <option
+                                                    key={code.value}
+                                                    value={code.value}
+                                                >
+                                                    {code.label}
+                                                </option>
+                                            ))}
+                                        </select>
+                                        {form.errors.classification_code && (
+                                            <p className="text-xs text-destructive">
+                                                {
+                                                    form.errors
+                                                        .classification_code
+                                                }
+                                            </p>
+                                        )}
+                                    </div>
+                                    <div className="grid gap-2">
+                                        <Label htmlFor="register-unit">
+                                            Identitas sekolah *
+                                        </Label>
+                                        <Input
+                                            id="register-unit"
+                                            value={form.data.unit_code}
+                                            onChange={(e) =>
+                                                form.setData(
+                                                    'unit_code',
+                                                    e.target.value,
+                                                )
+                                            }
+                                            maxLength={80}
+                                        />
+                                        {form.errors.unit_code && (
+                                            <p className="text-xs text-destructive">
+                                                {form.errors.unit_code}
+                                            </p>
+                                        )}
+                                    </div>
+                                </>
+                            )}
                             <div className="grid gap-2">
                                 <Label htmlFor="letter-date">
                                     Tanggal surat *

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\LetterCode;
 use App\Models\LetterTemplate;
 use App\Models\SchoolLetter;
 use App\Services\ActivityLogger;
@@ -23,17 +24,21 @@ class LetterTemplateController extends Controller
                 SchoolLetter::query()->where('template_key', $template->code),
                 $request->user(),
             )->count(),
-        ])]);
+        ]), 'codes' => LetterCode::options()]);
     }
 
     public function store(Request $request): RedirectResponse
     {
         $data = $this->validated($request);
         $data['code'] = Str::slug($data['name'], '_');
-        $base = $data['code']; $suffix = 2;
-        while (LetterTemplate::where('code', $data['code'])->exists()) $data['code'] = $base.'_'.$suffix++;
+        $base = $data['code'];
+        $suffix = 2;
+        while (LetterTemplate::where('code', $data['code'])->exists()) {
+            $data['code'] = $base.'_'.$suffix++;
+        }
         $template = LetterTemplate::create($data + ['is_system' => false]);
         ActivityLogger::log('create', "Menambahkan format surat {$template->name}", $template, 'letters');
+
         return back()->with('success', 'Format surat berhasil ditambahkan.');
     }
 
@@ -42,14 +47,17 @@ class LetterTemplateController extends Controller
         $data = $this->validated($request, $template);
         $template->update($data);
         ActivityLogger::log('update', "Memperbarui format surat {$template->name}", $template, 'letters');
+
         return back()->with('success', 'Format surat berhasil diperbarui.');
     }
 
     public function destroy(LetterTemplate $template): RedirectResponse
     {
         abort_if($template->is_system || SchoolLetter::where('template_key', $template->code)->exists(), 422, 'Format bawaan atau format yang sudah dipakai tidak dapat dihapus.');
-        $name = $template->name; $template->delete();
+        $name = $template->name;
+        $template->delete();
         ActivityLogger::log('delete', "Menghapus format surat {$name}", null, 'letters');
+
         return back()->with('success', 'Format surat dihapus.');
     }
 
@@ -57,6 +65,7 @@ class LetterTemplateController extends Controller
     {
         return $request->validate([
             'name' => ['required', 'string', 'max:120'],
+            'classification_code' => ['nullable', 'string', Rule::exists('letter_codes', 'code')],
             'description' => ['nullable', 'string', 'max:500'],
             'subject_template' => ['required', 'string', 'max:255'],
             'body_template' => ['required', 'string', 'max:12000'],

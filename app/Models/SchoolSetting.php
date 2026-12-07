@@ -15,7 +15,11 @@ class SchoolSetting extends Model
         'pmb_open_date', 'pmb_close_date', 'pmb_quota', 'pmb_fee', 'pmb_requirements',
         'pmb_contact_name', 'pmb_contact_phone', 'pmb_contact_email', 'pmb_brochure_path',
         'organization_structure',
+        'signature_image_path', 'stamp_image_path', 'signature_signer', 'letter_unit_code',
     ];
+
+    /** Berkas TTD & stempel disimpan privat; jangan ikut terkirim bersama data sekolah. */
+    protected $hidden = ['signature_image_path', 'stamp_image_path'];
 
     protected $casts = [
         'landing' => 'array',

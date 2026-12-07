@@ -32,6 +32,8 @@ use App\Http\Controllers\LabItemController;
 use App\Http\Controllers\LabRequestController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LearningController;
+use App\Http\Controllers\LetterCodeController;
+use App\Http\Controllers\LetterSettingController;
 use App\Http\Controllers\LetterTemplateController;
 use App\Http\Controllers\LibraryBookController;
 use App\Http\Controllers\LibraryLoanController;
@@ -466,6 +468,22 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware('permission:letter_templates.create')->post('letters/format', [LetterTemplateController::class, 'store'])->name('letters.templates.store');
     Route::middleware('permission:letter_templates.update')->put('letters/format/{template}', [LetterTemplateController::class, 'update'])->name('letters.templates.update');
     Route::middleware('permission:letter_templates.delete')->delete('letters/format/{template}', [LetterTemplateController::class, 'destroy'])->name('letters.templates.destroy');
+    // Pusat surat TU: kode surat, pengaturan TTD/stempel digital, dan buku agenda.
+    Route::middleware('permission:letter_templates.view')->get('letters/kode', [LetterCodeController::class, 'index'])->name('letters.codes');
+    Route::middleware('permission:letter_templates.create')->post('letters/kode', [LetterCodeController::class, 'store'])->name('letters.codes.store');
+    Route::middleware('permission:letter_templates.update')->put('letters/kode/{code}', [LetterCodeController::class, 'update'])->name('letters.codes.update');
+    Route::middleware('permission:letter_templates.delete')->delete('letters/kode/{code}', [LetterCodeController::class, 'destroy'])->name('letters.codes.destroy');
+    Route::middleware('permission:letter_templates.update')->group(function () {
+        Route::get('letters/pengaturan', [LetterSettingController::class, 'edit'])->name('letters.settings');
+        Route::put('letters/pengaturan', [LetterSettingController::class, 'update'])->name('letters.settings.update');
+        Route::post('letters/pengaturan/kop', [LetterSettingController::class, 'uploadLetterhead'])->middleware('throttle:20,1')->name('letters.settings.letterhead');
+        Route::delete('letters/pengaturan/kop', [LetterSettingController::class, 'removeLetterhead'])->name('letters.settings.letterhead.remove');
+        Route::post('letters/pengaturan/{kind}', [LetterSettingController::class, 'upload'])->whereIn('kind', ['ttd', 'stempel'])->middleware('throttle:20,1')->name('letters.settings.upload');
+        Route::delete('letters/pengaturan/{kind}', [LetterSettingController::class, 'remove'])->whereIn('kind', ['ttd', 'stempel'])->name('letters.settings.remove');
+        Route::get('letters/pengaturan/{kind}/gambar', [LetterSettingController::class, 'asset'])->whereIn('kind', ['ttd', 'stempel'])->name('letters.settings.asset');
+    });
+    Route::middleware('permission:letters.view')->get('letters/ekspor', [SchoolLetterController::class, 'export'])->name('letters.export');
+    Route::middleware('permission:letters.view')->get('letters/{letter}/tanda-tangan/{kind}', [SchoolLetterController::class, 'signatureImage'])->whereIn('kind', ['ttd', 'stempel'])->name('letters.signature-image');
     Route::middleware('permission:letters.create')->get('letters/buat', [SchoolLetterController::class, 'compose'])->name('letters.digital.create');
     Route::middleware(['permission:letters.create', 'throttle:60,1'])->get('letters/siswa', [SchoolLetterController::class, 'studentLookup'])->name('letters.student-lookup');
     Route::middleware('permission:letters.create')->post('letters/buat', [SchoolLetterController::class, 'storeDigital'])->name('letters.digital.store');

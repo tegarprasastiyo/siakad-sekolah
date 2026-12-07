@@ -9,6 +9,8 @@ type Props = {
         number: string | null;
         date: string | null;
         subject: string | null;
+        signer?: string | null;
+        digitally_signed?: boolean;
     } | null;
 };
 
@@ -49,6 +51,15 @@ export default function LetterVerify({ school, valid, letter }: Props) {
                                     {letter.date
                                         ? formatDate(letter.date)
                                         : '—'}
+                                </dd>
+                                <dt className="text-muted-foreground">
+                                    Penanda tangan
+                                </dt>
+                                <dd>
+                                    {letter.signer ?? '—'}
+                                    {letter.digitally_signed
+                                        ? ' (TTD digital)'
+                                        : ''}
                                 </dd>
                             </dl>
                         </>

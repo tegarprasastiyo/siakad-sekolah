@@ -107,6 +107,9 @@ class Navigation
                 'items' => [
                     ['key' => 'services-manage', 'title' => 'Pengajuan Layanan', 'href' => '/layanan/kelola', 'permission' => 'service_requests.process'],
                     ['key' => 'letters', 'title' => 'Surat Masuk & Keluar', 'href' => '/letters', 'permission' => 'letters.view'],
+                    ['key' => 'letter-templates', 'title' => 'Format & Contoh Surat', 'href' => '/letters/format', 'permission' => 'letter_templates.view'],
+                    ['key' => 'letter-codes', 'title' => 'Kode Surat', 'href' => '/letters/kode', 'permission' => 'letter_templates.view'],
+                    ['key' => 'letter-settings', 'title' => 'TTD, Stempel & Kop', 'href' => '/letters/pengaturan', 'permission' => 'letter_templates.update'],
                 ],
             ],
             [

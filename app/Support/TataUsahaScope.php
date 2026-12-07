@@ -41,8 +41,10 @@ final class TataUsahaScope
     /** @return Builder<SchoolLetter> */
     public static function letters(Builder $query, User $user): Builder
     {
-        // Tata usaha dan guru BK (surat panggilan orang tua, BK-04) hanya melihat surat buatannya sendiri.
-        $ownLettersOnly = ($user->hasRole('tata_usaha') || $user->hasRole('bk'))
+        // Guru BK (surat panggilan orang tua, BK-04) hanya melihat surat buatannya sendiri.
+        // Tata usaha mengelola pusat surat sekolah, jadi melihat semua surat.
+        $ownLettersOnly = $user->hasRole('bk')
+            && ! $user->hasRole('tata_usaha')
             && ! $user->hasRole('operator')
             && ! $user->hasRole('kepala_sekolah');
 

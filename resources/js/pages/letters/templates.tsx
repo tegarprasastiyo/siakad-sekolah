@@ -21,10 +21,12 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useCan } from '@/hooks/use-can';
+import type { SelectOption } from '@/types';
 
 type Template = {
     id: number;
     code: string;
+    classification_code: string | null;
     name: string;
     description: string | null;
     subject_template: string;
@@ -34,6 +36,7 @@ type Template = {
     usage_count: number;
 };
 type Draft = {
+    classification_code: string;
     name: string;
     description: string;
     subject_template: string;
@@ -42,6 +45,7 @@ type Draft = {
 };
 type Form = ReturnType<typeof useForm<Draft>>;
 const empty: Draft = {
+    classification_code: '',
     name: '',
     description: '',
     subject_template: '',
@@ -90,7 +94,9 @@ function TemplateEditor({
     form,
     onSubmit,
     saveLabel,
+    codes,
 }: {
+    codes: SelectOption[];
     form: Form;
     onSubmit: (event: FormEvent) => void;
     saveLabel: string;
@@ -135,6 +141,29 @@ function TemplateEditor({
                     />
                     <p className="text-xs text-muted-foreground">
                         Bantu pengguna mengenali kapan format ini digunakan.
+                    </p>
+                </div>
+                <div className="grid gap-2 sm:col-span-2">
+                    <Label htmlFor="template-code">Kode surat bawaan</Label>
+                    <select
+                        id="template-code"
+                        className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+                        value={form.data.classification_code}
+                        onChange={(e) =>
+                            form.setData('classification_code', e.target.value)
+                        }
+                    >
+                        <option value="">— Pilih saat membuat surat —</option>
+                        {codes.map((code) => (
+                            <option key={code.value} value={code.value}>
+                                {code.label}
+                            </option>
+                        ))}
+                    </select>
+                    <p className="text-xs text-muted-foreground">
+                        Dipakai otomatis pada nomor surat, misalnya 007 /{' '}
+                        {form.data.classification_code || '400.3.5.02'} / SMK AS
+                        SYIFA / XII / 2026.
                     </p>
                 </div>
             </div>
@@ -256,8 +285,10 @@ function TemplateEditor({
 
 export default function LetterTemplatesPage({
     templates,
+    codes,
 }: {
     templates: Template[];
+    codes: SelectOption[];
 }) {
     const can = useCan();
     const canCreate = can('letter_templates.create');
@@ -280,6 +311,7 @@ export default function LetterTemplatesPage({
     const startEdit = (template: Template) => {
         setEditing(template.id);
         edit.setData({
+            classification_code: template.classification_code ?? '',
             name: template.name,
             description: template.description ?? '',
             subject_template: template.subject_template,
@@ -373,6 +405,7 @@ export default function LetterTemplatesPage({
                             </div>
                             <TemplateEditor
                                 form={create}
+                                codes={codes}
                                 onSubmit={submitCreate}
                                 saveLabel="Simpan format"
                             />
@@ -475,6 +508,7 @@ export default function LetterTemplatesPage({
                                         <div className="border-t p-4">
                                             <TemplateEditor
                                                 form={edit}
+                                                codes={codes}
                                                 onSubmit={submitEdit}
                                                 saveLabel="Simpan perubahan"
                                             />

@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class LetterTemplate extends Model
 {
-    protected $fillable = ['code', 'name', 'description', 'subject_template', 'body_template', 'is_active', 'is_system'];
+    protected $fillable = ['code', 'classification_code', 'name', 'description', 'subject_template', 'body_template', 'is_active', 'is_system'];
 
     protected function casts(): array
     {

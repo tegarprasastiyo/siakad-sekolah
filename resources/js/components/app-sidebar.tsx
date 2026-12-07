@@ -61,6 +61,9 @@ import {
     UsersRound,
     Wrench,
     Wallet,
+    FileText,
+    Hash,
+    Stamp,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
@@ -155,6 +158,9 @@ const iconMap: Record<string, LucideIcon> = {
     'management-reports': ScrollText,
     'organization-structure': Network,
     letters: Mail,
+    'letter-templates': FileText,
+    'letter-codes': Hash,
+    'letter-settings': Stamp,
     'pmb-settings': CalendarRange,
     logs: ScrollText,
 };
