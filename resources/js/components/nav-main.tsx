@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
-import { ChevronRight } from 'lucide-react';
+import { ChevronDown, ChevronRight } from 'lucide-react';
+import { useState } from 'react';
 import {
     Collapsible,
     CollapsibleContent,
@@ -14,10 +15,42 @@ import {
     SidebarMenuSub,
     SidebarMenuSubButton,
     SidebarMenuSubItem,
+    useSidebar,
 } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import type { LucideIcon } from 'lucide-react';
 import type { NavigationGroup } from '@/types';
+
+function CollapsibleGroup({
+    label,
+    children,
+}: {
+    label: string;
+    children: React.ReactNode;
+}) {
+    const [open, setOpen] = useState(true);
+    const { state, isMobile } = useSidebar();
+    // Saat sidebar diciutkan ke ikon, judul grup tersembunyi; ikon menu harus tetap tampil.
+    const iconOnly = state === 'collapsed' && !isMobile;
+
+    return (
+        <Collapsible
+            open={iconOnly || open}
+            onOpenChange={setOpen}
+            className="group/nav-group"
+        >
+            <SidebarGroup className="px-2 py-0">
+                <SidebarGroupLabel asChild>
+                    <CollapsibleTrigger className="w-full cursor-pointer hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+                        {label}
+                        <ChevronDown className="ml-auto transition-transform duration-200 group-data-[state=closed]/nav-group:-rotate-90 motion-reduce:transition-none" />
+                    </CollapsibleTrigger>
+                </SidebarGroupLabel>
+                <CollapsibleContent>{children}</CollapsibleContent>
+            </SidebarGroup>
+        </Collapsible>
+    );
+}
 
 export function NavMain({
     groups,
@@ -31,8 +64,7 @@ export function NavMain({
     return (
         <>
             {groups.map((group) => (
-                <SidebarGroup key={group.label} className="px-2 py-0">
-                    <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+                <CollapsibleGroup key={group.label} label={group.label}>
                     <SidebarMenu>
                         {group.items.map((item) => {
                             const Icon = iconMap[item.key];
@@ -119,7 +151,7 @@ export function NavMain({
                             );
                         })}
                     </SidebarMenu>
-                </SidebarGroup>
+                </CollapsibleGroup>
             ))}
         </>
     );

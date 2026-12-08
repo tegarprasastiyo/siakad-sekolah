@@ -81,6 +81,7 @@ import {
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
+    SidebarRail,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
 import type { LucideIcon } from 'lucide-react';
@@ -209,6 +210,7 @@ export function AppSidebar() {
                 <NavFooter items={[]} className="mt-auto" />
                 <NavUser />
             </SidebarFooter>
+            <SidebarRail />
         </Sidebar>
     );
 }
