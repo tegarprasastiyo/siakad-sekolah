@@ -11,6 +11,14 @@ esac
 export APP_KEY
 export APP_URL="${APP_URL:-$RENDER_EXTERNAL_URL}"
 
+# Jangan pernah memakai sandi demo bawaan di internet. Bila DEMO_ACCOUNT_PASSWORD belum diisi
+# di tab Environment, buat sandi acak (berubah tiap layanan menyala) dan tulis ke log.
+if [ -z "$DEMO_ACCOUNT_PASSWORD" ]; then
+    DEMO_ACCOUNT_PASSWORD="$(php -r 'echo bin2hex(random_bytes(8));')"
+    export DEMO_ACCOUNT_PASSWORD
+    echo "DEMO_ACCOUNT_PASSWORD belum diisi. Sandi akun demo untuk sesi ini: $DEMO_ACCOUNT_PASSWORD"
+fi
+
 mkdir -p storage/app/public storage/framework/cache storage/framework/sessions storage/framework/views storage/logs
 touch database/database.sqlite
 
