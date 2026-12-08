@@ -16,10 +16,13 @@ use Inertia\Response;
 class UserController extends Controller
 {
     private const OPERATOR_ASSIGNABLE_ROLES = [
-        'guru', 'murid', 'orang_tua', 'wali_kelas', 'bk', 'bendahara', 'tata_usaha', 'kepegawaian', 'bkk', 'pustakawan',
+        'guru', 'murid', 'orang_tua', 'wali_kelas', 'bk', 'bendahara', 'tata_usaha', 'kepegawaian', 'bkk', 'pustakawan', 'koor_ekskul',
     ];
 
-    private const PROTECTED_ROLES = ['operator', 'kepala_sekolah', 'waka', 'admin_sistem'];
+    private const PROTECTED_ROLES = [
+        'operator', 'kepala_sekolah', 'waka', 'admin_sistem',
+        'ketua_yayasan', 'komite_sekolah', 'penjamin_mutu', 'waka_sarpras',
+    ];
 
     public function index(Request $request): Response
     {

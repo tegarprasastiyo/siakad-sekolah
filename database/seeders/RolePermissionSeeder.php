@@ -166,9 +166,14 @@ class RolePermissionSeeder extends Seeder
             ['name' => 'bkk', 'label' => 'BKK', 'description' => 'Bursa Kerja Khusus: data ringkas siswa, kelas, dan jurusan untuk layanan karier; tanpa kontak wali'],
             ['name' => 'kajur', 'label' => 'Kepala Jurusan', 'description' => 'Inventaris alat lab dan pengajuan kebutuhan lab jurusannya (diberikan otomatis saat ditunjuk sebagai kajur)'],
             ['name' => 'pustakawan', 'label' => 'Pustakawan', 'description' => 'Perpustakaan: katalog buku, absen pengunjung, dan peminjaman buku'],
-            ['name' => 'waka', 'label' => 'Wakil Kepala Sekolah', 'description' => 'Kurikulum: bobot nilai & KKM, membuka kunci rapor, kalender akademik'],
+            ['name' => 'waka', 'label' => 'Waka Kurikulum', 'description' => 'Kurikulum: bobot nilai & KKM, membuka kunci rapor, kalender akademik'],
             ['name' => 'waka_kesiswaan', 'label' => 'Waka Kesiswaan', 'description' => 'Pembinaan kesiswaan: tata tertib & kedisiplinan, ekstrakurikuler & OSIS, prestasi, beasiswa/PIP, dan pemantauan kehadiran siswa'],
             ['name' => 'admin_sistem', 'label' => 'Admin Sistem', 'description' => 'Konfigurasi teknis dan keamanan sistem'],
+            ['name' => 'ketua_yayasan', 'label' => 'Ketua Yayasan', 'description' => 'Pemantauan yayasan: dashboard eksekutif, laporan manajemen & keuangan, tunggakan, presensi GTK, kesiswaan, dan sarpras (hanya lihat)'],
+            ['name' => 'komite_sekolah', 'label' => 'Komite Sekolah', 'description' => 'Mitra sekolah: pengumuman, kalender akademik, pusat dokumen, dan pesan'],
+            ['name' => 'penjamin_mutu', 'label' => 'Penjamin Mutu', 'description' => 'Penjaminan mutu: memantau jadwal, jurnal mengajar, bobot nilai & KKM, rapor, presensi GTK, dan mengelola dokumen mutu'],
+            ['name' => 'waka_sarpras', 'label' => 'Waka Sarana & Prasarana', 'description' => 'Sarana & prasarana: data ruang, inventaris, tindak lanjut laporan kerusakan, dan pantauan alat lab'],
+            ['name' => 'koor_ekskul', 'label' => 'Koordinator Ekstrakurikuler', 'description' => 'Mengelola semua ekstrakurikuler & organisasi siswa: pembina, anggota, dan nilai ekskul'],
         ];
 
         foreach ($roles as $role) {
@@ -194,6 +199,9 @@ class RolePermissionSeeder extends Seeder
         $academicViews = array_map($academicView, self::ACADEMIC_MODULES);
 
         $messaging = ['messages.view', 'messages.create', 'messages.delete'];
+
+        // Dasar untuk peran staf dari struktur organisasi (izin modul lanjutan disebut langsung).
+        $staffBase = array_merge(['announcements.view', 'calendar.view', 'documents.view', 'staff_attendance.self', 'damage_reports.create'], $messaging);
 
         $matrix = [
             'operator' => self::OPERATOR_PERMISSIONS,
@@ -264,6 +272,21 @@ class RolePermissionSeeder extends Seeder
             ], $messaging),
             'orang_tua' => array_merge(['parent_portal.view', 'schedules.view', 'grades.view', 'attendances.view', 'announcements.view'], $messaging),
             'admin_sistem' => ['settings.view', 'settings.update', 'logs.view'],
+            'ketua_yayasan' => array_merge(
+                ['announcements.view', 'calendar.view', 'documents.view'],
+                ['finance_reports.view', 'arrears.view', 'staff_attendance.view', 'student_affairs.view', 'facilities.view'],
+                $messaging,
+            ),
+            'komite_sekolah' => array_merge(['announcements.view', 'calendar.view', 'documents.view'], $messaging),
+            'penjamin_mutu' => array_merge($staffBase, [
+                'documents.manage', 'schedules.view', 'journals.view', 'grade_weights.view', 'report_cards.view',
+                'staff_attendance.view', 'student_affairs.view',
+            ]),
+            'waka_sarpras' => array_merge($staffBase, ['facilities.view', 'facilities.manage', 'lab_inventory.view']),
+            'koor_ekskul' => array_merge($staffBase, [
+                'students.view', 'classes.view',
+                'extracurriculars.view', 'extracurriculars.assess', 'student_affairs.view', 'student_affairs.manage',
+            ]),
         ];
 
         foreach (self::MODULE_GRANTS as $name => [$module, $label, $grantedRoles]) {

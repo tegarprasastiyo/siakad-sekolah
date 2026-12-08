@@ -27,7 +27,10 @@ class LoginCardController extends Controller
 {
     private const PER_PAGE = 50;
 
-    private const PROTECTED_ROLES = ['operator', 'kepala_sekolah', 'waka', 'admin_sistem'];
+    private const PROTECTED_ROLES = [
+        'operator', 'kepala_sekolah', 'waka', 'admin_sistem',
+        'ketua_yayasan', 'komite_sekolah', 'penjamin_mutu', 'waka_sarpras',
+    ];
 
     /** @var array<string, array{label: string, order: int}> */
     private const GROUPS = [

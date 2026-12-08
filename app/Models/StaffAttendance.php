@@ -29,6 +29,7 @@ class StaffAttendance extends Model
     public const GTK_ROLES = [
         'kepala_sekolah', 'operator', 'guru', 'wali_kelas', 'bk', 'bendahara',
         'tata_usaha', 'kepegawaian', 'bkk', 'waka', 'pustakawan',
+        'penjamin_mutu', 'waka_sarpras', 'koor_ekskul',
     ];
 
     protected $fillable = ['user_id', 'date', 'status', 'note', 'source'];

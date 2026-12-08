@@ -267,8 +267,12 @@ class DashboardController extends Controller
     private const ROLE_SHORTCUTS = [
         'operator' => ['students', 'gtk-guru', 'users', 'campus-3d', 'executive-dashboard', 'logs'],
         'admin_sistem' => ['users', 'login-cards', 'school-settings', 'logs'],
+        'ketua_yayasan' => ['executive-dashboard', 'management-reports', 'finance-reports', 'arrears', 'staff-attendance-recap', 'campus-3d'],
         'kepala_sekolah' => ['executive-dashboard', 'campus-3d', 'management-reports', 'student-affairs', 'finance-reports', 'staff-attendance-recap'],
         'waka' => ['schedules', 'journals', 'grades', 'report-cards', 'calendar', 'campus-3d'],
+        'penjamin_mutu' => ['journals', 'report-cards', 'grade-weights', 'staff-attendance-recap', 'documents', 'campus-3d'],
+        'waka_sarpras' => ['inventories', 'rooms', 'damage-reports', 'lab-items', 'campus-3d'],
+        'koor_ekskul' => ['extracurriculars', 'student-affairs', 'students', 'campus-3d'],
         'waka_kesiswaan' => ['student-affairs', 'extracurriculars', 'achievements', 'scholarships', 'discipline', 'campus-3d'],
         'bendahara' => ['cashier', 'invoices', 'payments', 'arrears', 'finance-reports'],
         'tata_usaha' => ['letters', 'services-manage', 'letter-codes', 'documents', 'students'],
@@ -281,6 +285,7 @@ class DashboardController extends Controller
         'guru' => ['attendances', 'journals', 'grades', 'materials', 'extracurriculars', 'campus-3d'],
         'murid' => ['learn-tasks', 'learn-materials', 'learn-quizzes', 'services', 'campus-3d'],
         'orang_tua' => ['parent-children', 'parent-invoices', 'campus-3d'],
+        'komite_sekolah' => ['calendar', 'documents', 'campus-3d'],
     ];
 
     /**

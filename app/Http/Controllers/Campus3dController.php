@@ -28,6 +28,7 @@ class Campus3dController extends Controller
     private const STAFF_ROLES = [
         'kepala_sekolah', 'operator', 'waka', 'waka_kesiswaan', 'guru', 'wali_kelas', 'bk',
         'bendahara', 'tata_usaha', 'kepegawaian', 'bkk', 'kajur', 'pustakawan', 'admin_sistem',
+        'ketua_yayasan', 'penjamin_mutu', 'waka_sarpras', 'koor_ekskul',
     ];
 
     public function index(Request $request): Response

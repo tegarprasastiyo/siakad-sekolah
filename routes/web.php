@@ -133,7 +133,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware('permission:organization_structure.update')->post('struktur-organisasi/foto', [OrganizationStructureController::class, 'updatePhoto'])->name('organization-structure.photo');
     Route::middleware('permission:organization_structure.update')->delete('struktur-organisasi/foto', [OrganizationStructureController::class, 'removePhoto'])->name('organization-structure.photo.delete');
 
-    Route::middleware('role:operator,kepala_sekolah')->group(function () {
+    Route::middleware('role:operator,kepala_sekolah,ketua_yayasan')->group(function () {
         Route::get('reports/management', [ManagementReportController::class, 'index'])->name('reports.management');
         Route::get('reports/management/export', [ManagementReportController::class, 'export'])->name('reports.management.export');
         Route::get('reports/eksekutif', [ExecutiveDashboardController::class, 'index'])->name('reports.executive');
