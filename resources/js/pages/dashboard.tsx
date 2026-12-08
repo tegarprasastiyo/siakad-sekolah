@@ -2,10 +2,8 @@ import { Head, Link, usePage } from '@inertiajs/react';
 import type { ComponentType } from 'react';
 import {
     ArrowUpRight,
-    Bell,
     BookOpen,
     Building2,
-    ChevronRight,
     GraduationCap,
     LayoutGrid,
     School,
@@ -14,7 +12,8 @@ import {
     Users,
 } from 'lucide-react';
 import { iconMap } from '@/components/app-sidebar';
-import Heading from '@/components/heading';
+import { TodayHero } from '@/components/dashboard/today-hero';
+import type { AgendaEvent } from '@/components/dashboard/semester-ruler';
 import StatCard from '@/components/stat-card';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -79,6 +78,10 @@ type PageProps = {
     recentLogs?: LogEntry[];
     masters?: MasterCounts;
     school?: { school_name: string; headmaster: string | null };
+    today: string;
+    hour: number;
+    semester: { start: string; end: string } | null;
+    calendarEvents: AgendaEvent[];
 };
 
 type Icon = ComponentType<{ className?: string }>;
@@ -95,9 +98,6 @@ const statIcons: Record<string, Icon> = {
 };
 
 const number = (value: number) => new Intl.NumberFormat('id-ID').format(value);
-
-const capitalize = (value: string) =>
-    value.charAt(0).toUpperCase() + value.slice(1);
 
 function EmptyText({ children }: { children: string }) {
     return <p className="text-sm text-muted-foreground">{children}</p>;
@@ -137,7 +137,7 @@ function QuickLinksCard({ items }: { items: QuickLink[] }) {
             <CardHeader>
                 <CardTitle className="text-base">Akses cepat</CardTitle>
                 <CardDescription>
-                    Menu utama yang tersedia untuk akun Anda.
+                    Menu yang paling sering Anda pakai.
                 </CardDescription>
             </CardHeader>
             <CardContent>
@@ -146,7 +146,7 @@ function QuickLinksCard({ items }: { items: QuickLink[] }) {
                         Belum ada pintasan yang tersedia untuk akun Anda.
                     </EmptyText>
                 ) : (
-                    <ul className="divide-y">
+                    <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                         {items.slice(0, 6).map((item) => {
                             const ItemIcon =
                                 iconMap[item.key] ??
@@ -157,15 +157,14 @@ function QuickLinksCard({ items }: { items: QuickLink[] }) {
                                 <li key={item.key}>
                                     <Link
                                         href={item.href}
-                                        className="group flex items-center gap-3 py-2.5 text-sm hover:text-primary"
+                                        className="group flex h-full flex-col gap-3 rounded-lg border p-3 text-sm transition-colors hover:border-primary/40 hover:bg-muted/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                                     >
-                                        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                                            <ItemIcon className="size-4" />
+                                        <span className="flex size-9 items-center justify-center rounded-md bg-primary/10 text-primary transition-transform duration-200 group-hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0">
+                                            <ItemIcon className="size-[18px]" />
                                         </span>
-                                        <span className="flex-1 truncate font-medium">
+                                        <span className="leading-snug font-medium">
                                             {item.label}
                                         </span>
-                                        <ChevronRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
                                     </Link>
                                 </li>
                             );
@@ -411,9 +410,6 @@ export default function Dashboard() {
     const { auth, ...props } = usePage<PageProps>().props;
     const name = auth?.user?.name ?? 'Pengguna';
     const schoolName = props.school?.school_name ?? 'SMKS As Syifa Kisaran';
-    const yearText = props.academicYear
-        ? `Tahun ajaran ${props.academicYear.name} · Semester ${capitalize(props.academicYear.semester)}`
-        : 'Tahun ajaran belum diatur';
 
     const stats = props.adminStats?.length ? props.adminStats : props.stats;
 
@@ -478,25 +474,19 @@ export default function Dashboard() {
         <>
             <Head title="Dashboard" />
             <div className="flex flex-col gap-4 p-4">
-                <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-                    <Heading
-                        variant="small"
-                        title={`Selamat datang, ${name}`}
-                        description={`${schoolName} · ${yearText}`}
-                    />
-                    {props.roleLabels.length > 0 && (
-                        <div className="flex flex-wrap gap-1.5">
-                            {props.roleLabels.slice(0, 3).map((label) => (
-                                <Badge key={label} variant="secondary">
-                                    {label}
-                                </Badge>
-                            ))}
-                        </div>
-                    )}
-                </div>
+                <TodayHero
+                    name={name}
+                    today={props.today}
+                    hour={props.hour}
+                    roleLabels={props.roleLabels}
+                    yearName={props.academicYear?.name ?? null}
+                    semesterName={props.academicYear?.semester ?? null}
+                    semester={props.semester}
+                    events={props.calendarEvents}
+                />
 
                 {stats.length > 0 && (
-                    <div className="grid gap-4 sm:grid-cols-3 xl:grid-cols-5">
+                    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-5">
                         {stats.map((stat) => (
                             <StatCard
                                 key={stat.label}

@@ -22,10 +22,12 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useCan } from '@/hooks/use-can';
+import { categoryDot, categoryLabel } from '@/lib/calendar';
+import type { CalendarCategory } from '@/lib/calendar';
 import { cn } from '@/lib/utils';
 import type { SelectOption } from '@/types';
 
-type Category = 'libur' | 'ujian' | 'rapat' | 'kegiatan' | 'lainnya';
+type Category = CalendarCategory;
 
 type CalendarEvent = {
     id: number;
@@ -61,22 +63,6 @@ type Props = {
     deadlines: Deadline[];
     roleOptions: SelectOption[];
     classOptions: SelectOption[];
-};
-
-const categoryLabel: Record<Category, string> = {
-    libur: 'Libur',
-    ujian: 'Ujian',
-    rapat: 'Rapat',
-    kegiatan: 'Kegiatan',
-    lainnya: 'Lainnya',
-};
-
-const categoryDot: Record<Category, string> = {
-    libur: 'bg-red-500',
-    ujian: 'bg-amber-500',
-    rapat: 'bg-sky-500',
-    kegiatan: 'bg-emerald-500',
-    lainnya: 'bg-slate-400',
 };
 
 const weekdays = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\AcademicYear;
 use App\Models\ActivityLog;
 use App\Models\Announcement;
+use App\Models\CalendarEvent;
 use App\Models\Guardian;
 use App\Models\Major;
 use App\Models\SchoolClass;
@@ -62,6 +63,10 @@ class DashboardController extends Controller
             ] : null,
             'quickActions' => $this->quickActions($user),
             'quickLinks' => $this->quickLinks($user),
+            'today' => now(self::SCHOOL_TIMEZONE)->toDateString(),
+            'hour' => now(self::SCHOOL_TIMEZONE)->hour,
+            'semester' => $this->semester($academicYear),
+            'calendarEvents' => $this->calendarEvents($user, $academicYear),
             'appInfo' => $this->appInfo($academicYear),
         ];
 
@@ -256,6 +261,9 @@ class DashboardController extends Controller
      *
      * @var array<string, array<int, string>>
      */
+    /** Zona waktu sekolah (Kisaran, WIB) untuk tanggal & sapaan di dashboard. */
+    private const SCHOOL_TIMEZONE = 'Asia/Jakarta';
+
     private const ROLE_SHORTCUTS = [
         'operator' => ['students', 'gtk-guru', 'users', 'campus-3d', 'executive-dashboard', 'logs'],
         'admin_sistem' => ['users', 'login-cards', 'school-settings', 'logs'],
@@ -301,6 +309,50 @@ class DashboardController extends Controller
         return $items->take(6)
             ->map(fn (array $item) => ['label' => $item['title'], 'href' => $item['href'], 'key' => $item['key']])
             ->values()
+            ->all();
+    }
+
+    /**
+     * Rentang semester aktif untuk penggaris semester di dashboard.
+     *
+     * @return array{start: string, end: string}|null
+     */
+    private function semester(?AcademicYear $academicYear): ?array
+    {
+        if ($academicYear?->start_date === null || $academicYear->end_date === null) {
+            return null;
+        }
+
+        return [
+            'start' => $academicYear->start_date->toDateString(),
+            'end' => $academicYear->end_date->toDateString(),
+        ];
+    }
+
+    /**
+     * Agenda kalender sepanjang semester aktif (atau 60 hari ke depan bila semester belum diatur),
+     * hanya yang boleh dilihat pengguna.
+     *
+     * @return array<int, array{id: int, title: string, category: string, start: string, end: string}>
+     */
+    private function calendarEvents(User $user, ?AcademicYear $academicYear): array
+    {
+        $from = $academicYear?->start_date?->toDateString() ?? now()->toDateString();
+        $to = $academicYear?->end_date?->toDateString() ?? now()->addDays(60)->toDateString();
+
+        return CalendarEvent::query()
+            ->overlapping($from, $to)
+            ->visibleTo($user)
+            ->orderBy('start_date')
+            ->limit(60)
+            ->get()
+            ->map(fn (CalendarEvent $event) => [
+                'id' => $event->id,
+                'title' => $event->title,
+                'category' => $event->category,
+                'start' => $event->start_date->toDateString(),
+                'end' => $event->end_date->toDateString(),
+            ])
             ->all();
     }
 

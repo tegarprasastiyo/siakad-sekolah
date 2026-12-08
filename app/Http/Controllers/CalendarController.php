@@ -7,13 +7,9 @@ use App\Models\CalendarEvent;
 use App\Models\Invoice;
 use App\Models\Role;
 use App\Models\SchoolClass;
-use App\Models\User;
 use App\Services\ActivityLogger;
 use App\Support\GuardianScope;
-use App\Support\HomeroomScope;
-use App\Support\TeacherScope;
 use Carbon\CarbonImmutable;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -33,15 +29,11 @@ class CalendarController extends Controller
         $to = $month->endOfMonth()->toDateString();
 
         $manager = $user->hasPermissionTo('calendar.update');
-        $classIds = $this->classIds($user);
-        $roleIds = $user->roles()->pluck('roles.id')->all();
+        $classIds = CalendarEvent::relevantClassIds($user);
 
         $events = CalendarEvent::with(['role:id,label', 'schoolClass:id,name'])
             ->overlapping($from, $to)
-            ->when(! $manager, fn (Builder $query) => $query->where(fn (Builder $audience) => $audience
-                ->where('audience_type', 'all')
-                ->orWhere(fn (Builder $inner) => $inner->where('audience_type', 'role')->whereIn('role_id', $roleIds))
-                ->orWhere(fn (Builder $inner) => $inner->where('audience_type', 'class')->whereIn('class_id', $classIds))))
+            ->visibleTo($user)
             ->orderBy('start_date')
             ->get()
             ->map(fn (CalendarEvent $event) => [
@@ -154,28 +146,6 @@ class CalendarController extends Controller
         $data['class_id'] = $data['audience_type'] === 'class' ? $data['class_id'] : null;
 
         return $data;
-    }
-
-    /** Kelas yang relevan bagi pengguna: kelasnya sendiri, kelas anak, kelas yang diajar/diwalikan. */
-    private function classIds(User $user): array
-    {
-        $ids = [];
-
-        if ($user->student?->class_id) {
-            $ids[] = (int) $user->student->class_id;
-        }
-
-        foreach (GuardianScope::children($user) as $child) {
-            if ($child->class_id) {
-                $ids[] = (int) $child->class_id;
-            }
-        }
-
-        if ($teacher = $user->teacher) {
-            $ids = array_merge($ids, TeacherScope::classIds($teacher), HomeroomScope::classIds($teacher));
-        }
-
-        return array_values(array_unique($ids));
     }
 
     private function month(string $value): CarbonImmutable

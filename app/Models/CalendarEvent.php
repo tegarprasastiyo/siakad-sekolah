@@ -2,6 +2,9 @@
 
 namespace App\Models;
 
+use App\Support\GuardianScope;
+use App\Support\HomeroomScope;
+use App\Support\TeacherScope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -50,6 +53,53 @@ class CalendarEvent extends Model
     {
         // whereDate: cocok untuk kolom DATE di MySQL maupun teks tanggal-jam di SQLite.
         $query->whereDate('start_date', '<=', $to)->whereDate('end_date', '>=', $from);
+    }
+
+    /**
+     * Acara yang boleh dilihat pengguna: untuk semua, untuk salah satu rolenya,
+     * atau untuk kelas yang relevan baginya. Pengelola kalender melihat semuanya.
+     *
+     * @param  Builder<CalendarEvent>  $query
+     */
+    public function scopeVisibleTo(Builder $query, User $user): void
+    {
+        if ($user->hasPermissionTo('calendar.update')) {
+            return;
+        }
+
+        $roleIds = $user->roles()->pluck('roles.id')->all();
+        $classIds = self::relevantClassIds($user);
+
+        $query->where(fn (Builder $audience) => $audience
+            ->where('audience_type', 'all')
+            ->orWhere(fn (Builder $inner) => $inner->where('audience_type', 'role')->whereIn('role_id', $roleIds))
+            ->orWhere(fn (Builder $inner) => $inner->where('audience_type', 'class')->whereIn('class_id', $classIds)));
+    }
+
+    /**
+     * Kelas yang relevan bagi pengguna: kelasnya sendiri, kelas anak, kelas yang diajar/diwalikan.
+     *
+     * @return array<int, int>
+     */
+    public static function relevantClassIds(User $user): array
+    {
+        $ids = [];
+
+        if ($user->student?->class_id) {
+            $ids[] = (int) $user->student->class_id;
+        }
+
+        foreach (GuardianScope::children($user) as $child) {
+            if ($child->class_id) {
+                $ids[] = (int) $child->class_id;
+            }
+        }
+
+        if ($teacher = $user->teacher) {
+            $ids = array_merge($ids, TeacherScope::classIds($teacher), HomeroomScope::classIds($teacher));
+        }
+
+        return array_values(array_unique($ids));
     }
 
     /** KAL-03: tanggal ini libur bagi seluruh sekolah atau bagi kelas tersebut. */
