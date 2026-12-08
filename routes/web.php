@@ -154,6 +154,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware('permission:staff.view')->get('staff', [StaffController::class, 'index'])->name('staff.index');
     Route::middleware('permission:staff.create')->post('staff', [StaffController::class, 'store'])->name('staff.store');
     Route::middleware('permission:staff.update')->put('staff/{staff}', [StaffController::class, 'update'])->name('staff.update');
+    Route::middleware('permission:staff.delete,teachers.create')->post('staff/{staff}/jadikan-guru', [StaffController::class, 'moveToTeacher'])->name('staff.move-to-teacher');
     Route::middleware('permission:staff.delete')->delete('staff/{staff}', [StaffController::class, 'destroy'])->name('staff.destroy');
 
     Route::middleware('permission:teachers.view')->get('gtk/non-aktif', [GtkController::class, 'nonAktif'])->name('gtk.non-aktif');
