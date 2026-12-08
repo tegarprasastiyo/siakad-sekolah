@@ -1,0 +1,40 @@
+# Preview SIAKAD di Render (paket gratis). Data demo dibuat ulang setiap layanan menyala.
+services:
+  - type: web
+    name: siakad-preview
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /up
+    envVars:
+      - key: APP_NAME
+        value: SIAKAD SMKS AS SYIFA KISARAN
+      - key: APP_ENV
+        value: preview
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY
+        generateValue: true
+      - key: APP_LOCALE
+        value: id
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: DB_CONNECTION
+        value: sqlite
+      - key: SESSION_DRIVER
+        value: database
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: sync
+      - key: FILESYSTEM_DISK
+        value: local
+      - key: MAIL_MAILER
+        value: log
+      - key: TRUSTED_PROXIES
+        value: "*"
+      - key: INERTIA_SSR_ENABLED
+        value: "false"
+      # Sandi semua akun demo; lihat nilainya di tab Environment layanan ini.
+      - key: DEMO_ACCOUNT_PASSWORD
+        generateValue: true

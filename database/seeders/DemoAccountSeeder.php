@@ -19,8 +19,8 @@ class DemoAccountSeeder extends Seeder
 
     public function run(): void
     {
-        if (! app()->environment(['local', 'testing'])) {
-            throw new LogicException('Demo accounts may only be seeded in local or testing environments.');
+        if (! app()->environment(['local', 'testing', 'preview'])) {
+            throw new LogicException('Demo accounts may only be seeded in local, testing, or preview environments.');
         }
 
         $accounts = [
@@ -45,7 +45,7 @@ class DemoAccountSeeder extends Seeder
                 ['email' => $account['email']],
                 [
                     'name' => $account['name'],
-                    'password' => Hash::make(self::PASSWORD),
+                    'password' => Hash::make(env('DEMO_ACCOUNT_PASSWORD') ?: self::PASSWORD),
                     'email_verified_at' => now(),
                 ],
             );

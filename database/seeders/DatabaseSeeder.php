@@ -16,7 +16,7 @@ class DatabaseSeeder extends Seeder
             SchoolDataSeeder::class,
         ];
 
-        if (app()->environment(['local', 'testing'])) {
+        if (app()->environment(['local', 'testing', 'preview'])) {
             $seeders[] = DemoAccountSeeder::class;
         }
 
